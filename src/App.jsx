@@ -450,11 +450,11 @@ export default function App() {
     const doc = new jsPDF();
     const profile = businessProfile || {};
     const companyName = profile.companyName || "SSN Billing Auto Consultancy";
-    const email = profile.email || "info@auto360.com";
-    const phone = profile.mobile || "9876543210";
+    const email = profile.email || "info@snsauto.com";
+    const phone = profile.phone || "+91 98765 43210";
     const address = profile.address || "Coimbatore, Tamil Nadu, India";
     const gstNo = profile.gstNumber || "33AAAAA1111A1Z1";
-    const website = profile.website || "www.auto360.com";
+    const website = profile.website || "www.snsauto.com";
     const terms = profile.termsAndConditions || "Thank you for doing business with us! This is a system-generated statement.";
 
     // Header Panel
@@ -628,7 +628,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const titleName = businessProfile?.companyName || "SSN Billing ERP";
+    const titleName = businessProfile?.companyName || "SNS AUTO ERP";
     document.title = `${titleName} | Auto Consultancy & Billing`;
   }, [businessProfile]);
 
@@ -849,7 +849,9 @@ export default function App() {
         console.warn("[Sync Payments Failed]", err);
       }
     } catch (e) {
-      console.error("[Auto360 Client Sync Error]", e);
+      console.error("[SNS Auto Client Sync Error]", e);
+    } finally {
+      setIsSyncing(false);
     }
   }, [isLoggedIn]);
 
@@ -998,7 +1000,7 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         setLicenseInfo(data);
-        alert("License Activated Successfully! Welcome to AUTO360 ERP.");
+        alert("License Activated Successfully! Welcome to SNS AUTO ERP.");
       } else {
         const err = await res.json();
         alert(err.error || "Invalid License Key. Please try again.");
@@ -1448,7 +1450,7 @@ export default function App() {
           <div className="space-y-2">
             <h1 className="text-xl font-extrabold text-slate-900 tracking-tight font-sans">ERP License Suspended</h1>
             <p className="text-xs text-slate-500 leading-relaxed font-sans">
-              This installation of <strong className="text-slate-800">AUTO360 ERP</strong> has been locked or deactivated. Please contact your system administrator at <strong className="text-slate-800">Harix Tech Solutions</strong> to receive a valid activation token.
+              This installation of <strong className="text-slate-800">SNS AUTO ERP</strong> has been locked or deactivated. Please contact your system administrator at <strong className="text-slate-800">Harix Tech Solutions</strong> to receive a valid activation token.
             </p>
           </div>
 
@@ -1737,7 +1739,7 @@ export default function App() {
               </div>
               <div className="flex flex-col text-left">
                 <span className="text-sm font-black tracking-tight text-slate-900 leading-tight uppercase line-clamp-2">
-                  {businessProfile.companyName || "AUTO360"}
+                  {businessProfile.companyName || "SNS AUTO"}
                 </span>
                 <span className="text-[10px] font-bold text-brand-600 uppercase tracking-widest mt-0.5">
                   {businessProfile.companyName ? "Enterprise" : "Consultancy"}

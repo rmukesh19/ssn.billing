@@ -1040,7 +1040,7 @@ export default function Reports({
     if (phoneNum.length === 10) {
       phoneNum = "91" + phoneNum;
     }
-    const message = `Dear ${row.customerName},\n\nThis is a payment reminder regarding your vehicle invoice at AUTO360 ERP.\n\n*Invoice No:* ${row.invoiceNumber}\n*Vehicle:* ${row.vehicleNumber}\n*Invoice Date:* ${row.invoiceDate}\n*Total Invoice Amount:* ₹${row.totalInvoiceAmount.toLocaleString("en-IN")}\n*Amount Received:* ₹${row.amountReceived.toLocaleString("en-IN")}\n*Outstanding Balance:* ₹${row.outstandingAmount.toLocaleString("en-IN")}\n*Due Date:* ${row.dueDate}\n*Overdue:* ${row.overdueDays} Days\n\nKindly arrange for payment at your earliest convenience. Thank you!`;
+    const message = `Dear ${row.customerName},\n\nThis is a payment reminder regarding your vehicle invoice at SNS AUTO ERP.\n\n*Invoice No:* ${row.invoiceNumber}\n*Vehicle:* ${row.vehicleNumber}\n*Invoice Date:* ${row.invoiceDate}\n*Total Invoice Amount:* ₹${row.totalInvoiceAmount.toLocaleString("en-IN")}\n*Amount Received:* ₹${row.amountReceived.toLocaleString("en-IN")}\n*Outstanding Balance:* ₹${row.outstandingAmount.toLocaleString("en-IN")}\n*Due Date:* ${row.dueDate}\n*Overdue:* ${row.overdueDays} Days\n\nKindly arrange for payment at your earliest convenience. Thank you!`;
 
     const url = `https://api.whatsapp.com/send?phone=${phoneNum}&text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
@@ -1311,7 +1311,7 @@ export default function Reports({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `AUTO360_ERP_Report_${activeReport}_${dateRange.from}_to_${dateRange.to}.csv`);
+    link.setAttribute("download", `SNS_AUTO_ERP_Report_${activeReport}_${dateRange.from}_to_${dateRange.to}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1322,7 +1322,7 @@ export default function Reports({
       const doc = new jsPDF();
       doc.setFont("helvetica");
 
-      const compName = businessProfile?.companyName || "AUTO360 AUTO CONSULTANCY";
+      const compName = businessProfile?.companyName || "SNS AUTO CONSULTANCY";
       doc.setFontSize(15);
       doc.setFont("helvetica", "bold");
       doc.setTextColor(30, 41, 59);
@@ -1520,7 +1520,7 @@ export default function Reports({
         headStyles: { fillColor: [79, 70, 229], fontStyle: "bold" },
         styles: { fontSize: 8, cellPadding: 2.5 }
       });
-      doc.save(`AUTO360_${activeReport}_Report_${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.pdf`);
+      doc.save(`SNS_AUTO_${activeReport}_Report_${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.pdf`);
     } catch (e) {
       console.error(e);
     } finally {
@@ -1925,7 +1925,7 @@ export default function Reports({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div>
           <h2 className="text-2xl font-bold text-slate-950 flex items-center gap-2">
-            <TrendingUp size={24} className="text-brand-600" /> Auto360 ERP Business Intelligence
+            <TrendingUp size={24} className="text-brand-600" /> SNS Auto ERP Business Intelligence
           </h2>
           <p className="text-sm text-slate-500">Live dynamic workspace reporting, auditing & cross-branch ledger statements</p>
         </div>

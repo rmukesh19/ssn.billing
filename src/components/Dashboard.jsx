@@ -1139,7 +1139,7 @@ export default function Dashboard({
 
             {/* Footer */}
             <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400 font-medium">
-              <span>Auto360 Fleet Stock Auditor Desk © 2026</span>
+              <span>SNS Auto Fleet Stock Auditor Desk © 2026</span>
               <span className="font-mono bg-white border px-2.5 py-0.5 rounded text-[10.5px] font-bold text-slate-500">Live Engine Connected</span>
             </div>
           </div>

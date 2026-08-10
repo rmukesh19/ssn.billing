@@ -266,7 +266,7 @@ export default function Login({ onLogin, error, businessProfile }) {
           {/* Extremely high-end auto consultancy showroom with modern glass reflections, cars, and premium lighting */}
           <img
             src="https://images.unsplash.com/photo-1562591176-a29e41492719?q=80&w=2000&auto=format&fit=crop"
-            alt="AUTO360 Premium Showroom"
+            alt="SNS Auto Premium Showroom"
             className="w-full h-full object-cover filter brightness-[0.24] contrast-[1.12]"
             referrerPolicy="no-referrer"
           />
@@ -713,7 +713,7 @@ export default function Login({ onLogin, error, businessProfile }) {
           </div>
           <div className="space-x-3.5">
             <a href="#" onClick={(e) => { e.preventDefault(); alert("Security policies, cookie protocols and credentials storage are set in accordance with ISO 27001 standards."); }} className="hover:text-slate-300 transition-colors">Privacy Policy</a>
-            <a href="#" onClick={(e) => { e.preventDefault(); alert("Access, licensing and operations of this platform are governed by the license agreement of AUTO360."); }} className="hover:text-slate-300 transition-colors">Terms & Conditions</a>
+            <a href="#" onClick={(e) => { e.preventDefault(); alert("Access, licensing and operations of this platform are governed by the license agreement of SNS AUTO."); }} className="hover:text-slate-300 transition-colors">Terms & Conditions</a>
           </div>
         </div>
 
@@ -768,7 +768,7 @@ export default function Login({ onLogin, error, businessProfile }) {
                     required
                     value={cpUsername}
                     onChange={(e) => setCpUsername(e.target.value)}
-                    placeholder="e.g. admin or john@auto360.com"
+                    placeholder="e.g. admin or john@snsauto.com"
                     className="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl text-xs text-white focus:border-blue-500 outline-none"
                   />
                 </div>

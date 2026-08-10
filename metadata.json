@@ -1,6 +1,6 @@
 {
-  "name": "Auto360 Consultancy Admin",
-  "description": "A comprehensive admin panel for auto consultancy management, featuring staff, customer, vehicle, deal, and payment tracking with RBAC and reporting.",
+  "name": "SNS Billing ERP",
+  "description": "A comprehensive admin panel for SNS Auto consultancy management, featuring staff, customer, vehicle, deal, and payment tracking with RBAC and reporting.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

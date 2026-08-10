@@ -493,7 +493,7 @@ function BusinessProfile({ businessProfile, setBusinessProfile, showToast, onRef
             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Social Media Handles</label>
             <input
               type="text"
-              placeholder="e.g. fb.com/auto360, @auto360"
+              placeholder="e.g. fb.com/snsauto, @snsauto"
               value={socialMedia}
               onChange={(e) => setSocialMedia(e.target.value)}
               className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-brand-50/50 focus:border-brand-500 text-sm font-semibold text-slate-900 shadow-sm"
@@ -662,7 +662,7 @@ function BusinessProfile({ businessProfile, setBusinessProfile, showToast, onRef
             <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">UPI ID (VPA)</label>
             <input
               type="text"
-              placeholder="e.g. auto360@okaxis"
+              placeholder="e.g. snsauto@okaxis"
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
               className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-brand-50/50 focus:border-brand-500 text-sm font-semibold text-slate-900 shadow-sm"

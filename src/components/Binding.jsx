@@ -280,7 +280,7 @@ export default function Binding({ vehicles, onUpdateVehicle, initialPurchase, on
       const textStartX = hasLogo ? 43 : 20;
 
       // Company Name
-      const compName = businessProfile?.companyName || "AUTO360 AUTO CONSULTANCY";
+      const compName = businessProfile?.companyName || "SNS AUTO CONSULTANCY";
       doc.setFontSize(16);
       doc.setTextColor(30, 41, 59);
       doc.text(compName.toUpperCase(), textStartX, 16);
@@ -415,7 +415,7 @@ export default function Binding({ vehicles, onUpdateVehicle, initialPurchase, on
       doc.setFont("Helvetica", "normal");
       doc.setFontSize(7.5);
       doc.setTextColor(120);
-      doc.text(`Generated via ${businessProfile?.companyName || "Auto360 Consultancy"} Enterprise ERP`, 120, sigY + 4);
+      doc.text(`Generated via ${businessProfile?.companyName || "SNS Auto Consultancy"} Enterprise ERP`, 120, sigY + 4);
 
       doc.save(`LOAN_RECEIPT_SUMMARY_${loan.id}.pdf`);
     };

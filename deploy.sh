@@ -49,11 +49,11 @@ echo "🔐 [5/7] Setting up environment variables..."
 if [ ! -f ".env" ]; then
   echo "  Creating .env file..."
   cat > .env << 'ENVEOF'
-MONGODB_URI=mongodb+srv://mdharixtechsolutions_db_user:MFXlMhxuJObmwEbw@cluster0.umw9gkp.mongodb.net/auto360?retryWrites=true&w=majority&appName=Cluster0
+MONGODB_URI=mongodb+srv://mdharixtechsolutions_db_user:MFXlMhxuJObmwEbw@cluster0.umw9gkp.mongodb.net/sns-billing?retryWrites=true&w=majority&appName=Cluster0
 GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
 APP_URL=https://snsauto.harixtechsolutions.com
 ADMIN_SECRET_CODE=HarixTechAdmin2026
-JWT_SECRET=auto360_jwt_secret_2026_secure
+JWT_SECRET=sns_billing_jwt_secret_2026_secure
 ENVEOF
   echo ""
   echo "  ⚠️  IMPORTANT: Edit .env and add your real GEMINI_API_KEY!"

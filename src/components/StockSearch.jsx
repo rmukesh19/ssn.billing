@@ -166,7 +166,7 @@ export default function StockSearch({
 
   // --- WhatsApp Sharing Msg Generator ---
   const handleWhatsAppShare = (v) => {
-    const compName = businessProfile?.companyName || "AUTO360 AUTO CONSULTANCY";
+    const compName = businessProfile?.companyName || "SNS AUTO CONSULTANCY";
     const phone = businessProfile?.whatsappNumber || businessProfile?.mobileNumber || "";
     const offerPrice = Math.round(v.purchasePrice ? v.purchasePrice * 1.15 : 45000);
     const msg = `*${compName.toUpperCase()} - VEHICLE FOR SALE*
@@ -576,7 +576,7 @@ _Interested? Book an appointment or call us for a live demo/test-drive!_`;
             <div className="bg-slate-900 px-6 py-4 flex items-center justify-between text-white shrink-0">
               <div>
                 <span className="text-[10px] font-black tracking-widest text-brand-400 uppercase font-mono">
-                  AUTO360 DIGITAL VEHICLE PASSPORT
+                  SNS AUTO DIGITAL VEHICLE PASSPORT
                 </span>
                 <h3 className="text-base font-extrabold tracking-tight mt-0.5">
                   {selectedVehicle.brand} {selectedVehicle.name} ({selectedVehicle.year})
