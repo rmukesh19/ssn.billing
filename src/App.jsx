@@ -449,7 +449,7 @@ export default function App() {
   const handlePrintSearchResult = (type, item) => {
     const doc = new jsPDF();
     const profile = businessProfile || {};
-    const companyName = profile.companyName || "Auto360 Auto Consultancy";
+    const companyName = profile.companyName || "SSN Billing Auto Consultancy";
     const email = profile.email || "info@auto360.com";
     const phone = profile.mobile || "9876543210";
     const address = profile.address || "Coimbatore, Tamil Nadu, India";
@@ -628,7 +628,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const titleName = businessProfile?.companyName || "Auto360 ERP";
+    const titleName = businessProfile?.companyName || "SSN Billing ERP";
     document.title = `${titleName} | Auto Consultancy & Billing`;
   }, [businessProfile]);
 

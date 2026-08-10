@@ -49,9 +49,9 @@ echo "🔐 [5/7] Setting up environment variables..."
 if [ ! -f ".env" ]; then
   echo "  Creating .env file..."
   cat > .env << 'ENVEOF'
-MONGODB_URI=mongodb+srv://mdharixtechsolutions_db_user:x1ZBcxPMARJharUV@cluster0.xkk9qnw.mongodb.net/auto360?retryWrites=true&w=majority&appName=Cluster0
+MONGODB_URI=mongodb+srv://mdharixtechsolutions_db_user:MFXlMhxuJObmwEbw@cluster0.umw9gkp.mongodb.net/auto360?retryWrites=true&w=majority&appName=Cluster0
 GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
-APP_URL=https://360auto.harixtechsolutions.com
+APP_URL=https://ssn.billing.harixtechsolutions.com
 ADMIN_SECRET_CODE=HarixTechAdmin2026
 JWT_SECRET=auto360_jwt_secret_2026_secure
 ENVEOF
@@ -84,7 +84,7 @@ echo "🌐 Configuring Nginx reverse proxy..."
 cat > /etc/nginx/sites-available/auto360 << 'NGINXEOF'
 server {
     listen 80;
-    server_name auto360.harixtechsolutions.com 360auto.harixtechsolutions.com _;
+    server_name ssn.billing.harixtechsolutions.com ssnbilling.harixtechsolutions.com auto360.harixtechsolutions.com 360auto.harixtechsolutions.com _;
 
     # Increase upload size for file uploads
     client_max_body_size 50M;
