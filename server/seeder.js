@@ -2,8 +2,8 @@ import fs from "fs";
 import path from "path";
 
 // Standard categories, branches, and lists
-const BRANCHES = ["Coimbatore", "Erode", "Salem"];
-const BR_IDS = { "Coimbatore": "BR001", "Erode": "BR002", "Salem": "BR003" };
+const BRANCHES = ["Tiruppur"];
+const BR_IDS = { "Tiruppur": "BR001" };
 
 const CAR_BRANDS = ["Maruti Suzuki", "Hyundai", "Tata", "Honda", "Mahindra", "Toyota", "Kia", "Renault"];
 const BRAND_MODELS = {

@@ -961,20 +961,15 @@ export default function App() {
         if (branch === "All Branches") {
           setSelectedBranch("all");
         } else {
-          // Normalize selected branch string (e.g., Coimbatore Branch -> Coimbatore)
           const cleanBranch = (branch || "").toLowerCase().replace(/branch/gi, "").trim();
-          if (cleanBranch.includes("coimbatore")) setSelectedBranch("Coimbatore");
-          else if (cleanBranch.includes("erode")) setSelectedBranch("Erode");
-          else if (cleanBranch.includes("salem")) setSelectedBranch("Salem");
+          if (cleanBranch.includes("tiruppur")) setSelectedBranch("Tiruppur");
           else setSelectedBranch(branch || "all");
         }
       } else {
         // Enforce their assigned branch in the frontend
         const cleanBranch = (user.branch || "").toLowerCase().replace(/branch/gi, "").trim();
-        if (cleanBranch.includes("coimbatore")) setSelectedBranch("Coimbatore");
-        else if (cleanBranch.includes("erode")) setSelectedBranch("Erode");
-        else if (cleanBranch.includes("salem")) setSelectedBranch("Salem");
-        else setSelectedBranch(user.branch || "Coimbatore");
+        if (cleanBranch.includes("tiruppur")) setSelectedBranch("Tiruppur");
+        else setSelectedBranch(user.branch || "Tiruppur");
       }
 
       if (user.permissions && user.permissions.length > 0) {

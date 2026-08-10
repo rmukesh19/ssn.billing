@@ -130,10 +130,10 @@ export default function Login({ onLogin, error, businessProfile }) {
         return res.json();
       })
       .then((data) => {
-        setBranches(data || []);
-        if (data && data.length > 0) {
-          setSelectedBranch(data[0].name);
-        }
+        const filtered = (data || []).filter((b) => b.name === "Tiruppur");
+        const finalBranches = filtered.length > 0 ? filtered : [{ id: "BR001", name: "Tiruppur" }];
+        setBranches(finalBranches);
+        setSelectedBranch("Tiruppur");
       })
       .catch((err) => {
         console.error("Error loading login branches", err);

@@ -161,7 +161,7 @@ export default function Binding({ vehicles, onUpdateVehicle, initialPurchase, on
       vehicleDetails: resolvedVehicleDetails,
       regNo: resolvedRegNo,
       dueAmount: formData.dueAmount || formData.takenAmount,
-      branch: currentUser?.branch || "Coimbatore"
+      branch: currentUser?.branch || "Tiruppur"
     };
     try {
       const res = await fetch("/api/loans", {

@@ -671,7 +671,7 @@ _Interested? Book an appointment or call us for a live demo/test-drive!_`;
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-50">
                     <span className="text-slate-500">Branch Location:</span>
-                    <span className="font-bold text-slate-800 capitalize">{selectedVehicle.branch || "Coimbatore Headquarters"}</span>
+                    <span className="font-bold text-slate-800 capitalize">{selectedVehicle.branch || "Tiruppur Headquarters"}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-50">
                     <span className="text-slate-500">Challans Pending:</span>

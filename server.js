@@ -40,7 +40,7 @@ const ensureAdminUser = () => {
       email: "admin@auto360.com",
       mobile: "9876543210",
       role: "Super Admin",
-      branch: "Coimbatore",
+      branch: "Tiruppur",
       branch_id: "BR001",
       isActive: true,
       loginTimeFrom: "00:00",
@@ -183,11 +183,10 @@ app.use((req, res, next) => {
         req.body.branch = assignedBranch;
       }
       if (req.body.branch_id) {
-        // Map common branches Coimbatore Branch <-> Coimbatore
+        // Map common branches Tiruppur Branch <-> Tiruppur
         const cleanB = assignedBranch.toLowerCase().replace(/branch/gi, "").trim();
-        if (cleanB.includes("coimbatore")) req.body.branch_id = "BR001";
-        else if (cleanB.includes("erode")) req.body.branch_id = "BR002";
-        else if (cleanB.includes("salem")) req.body.branch_id = "BR003";
+        if (cleanB.includes("tiruppur")) req.body.branch_id = "BR001";
+        else req.body.branch_id = "BR001";
       }
     }
   }
@@ -3667,7 +3666,7 @@ app.get("/api/search", (req, res) => {
   }
 
   // Branch filter helper
-  const matchBranch = (item, defaultB = "coimbatore") => {
+  const matchBranch = (item, defaultB = "tiruppur") => {
     if (!cleanB) return true;
     const itemBranch = (item.branch || defaultB).toLowerCase().replace(/branch/gi, "").trim();
     return itemBranch.includes(cleanB);
@@ -3676,7 +3675,7 @@ app.get("/api/search", (req, res) => {
   // 1. Query Customers
   const matchedCustomers = (db.customers || []).filter(c => {
     if (c.isDeleted) return false;
-    if (!matchBranch(c, "coimbatore")) return false;
+    if (!matchBranch(c, "tiruppur")) return false;
     return (
       (c.customer_id || "").toLowerCase().includes(q) ||
       (c.customer_name || "").toLowerCase().includes(q) ||
@@ -3701,7 +3700,7 @@ app.get("/api/search", (req, res) => {
   // 2. Query Purchases (Vehicles)
   const matchedPurchases = (db.purchases || []).filter(p => {
     if (p.isDeleted) return false;
-    if (!matchBranch(p, "coimbatore")) return false;
+    if (!matchBranch(p, "tiruppur")) return false;
     return (
       (p.purchase_id || "").toLowerCase().includes(q) ||
       (p.reg_no || "").toLowerCase().includes(q) ||
@@ -3723,7 +3722,7 @@ app.get("/api/search", (req, res) => {
   // 3. Query Sales (Deals)
   const matchedSales = (db.deals || []).filter(d => {
     if (d.isDeleted) return false;
-    if (!matchBranch(d, "coimbatore")) return false;
+    if (!matchBranch(d, "tiruppur")) return false;
     return (
       (d.id || "").toLowerCase().includes(q) ||
       (d.customerName || "").toLowerCase().includes(q) ||
@@ -3742,7 +3741,7 @@ app.get("/api/search", (req, res) => {
   // 4. Query Loans
   const matchedLoans = (db.loans || []).filter(l => {
     if (l.isDeleted) return false;
-    if (!matchBranch(l, "coimbatore")) return false;
+    if (!matchBranch(l, "tiruppur")) return false;
     return (
       (l.id || "").toLowerCase().includes(q) ||
       (l.customerName || "").toLowerCase().includes(q) ||
