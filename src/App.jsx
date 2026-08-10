@@ -118,7 +118,7 @@ const MOCK_USERS = [
     email: "john@snsauto.com",
     mobile: "9876543210",
     role: "Super Admin",
-    branch: "Thiruporur",
+    branch: "Tiruppur",
     isActive: true,
     loginTimeFrom: "00:00",
     loginTimeTo: "23:59",
@@ -134,7 +134,7 @@ const MOCK_USERS = [
     email: "sarah@snsauto.com",
     mobile: "9876543211",
     role: "Branch Admin",
-    branch: "Thiruporur",
+    branch: "Tiruppur",
     isActive: true,
     loginTimeFrom: "00:00",
     loginTimeTo: "23:59",
@@ -150,7 +150,7 @@ const MOCK_USERS = [
     email: "mike@snsauto.com",
     mobile: "9876543212",
     role: "Manager",
-    branch: "Thiruporur",
+    branch: "Tiruppur",
     isActive: true,
     loginTimeFrom: "09:00",
     loginTimeTo: "18:00",
@@ -166,7 +166,7 @@ const MOCK_USERS = [
     email: "ravi@snsauto.com",
     mobile: "9876543213",
     role: "Staff",
-    branch: "Thiruporur",
+    branch: "Tiruppur",
     isActive: true,
     loginTimeFrom: "09:00",
     loginTimeTo: "18:00",
@@ -1959,7 +1959,7 @@ export default function App() {
                   {businessProfile.companyName || "SNS Auto"}
                 </span>
                 <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 leading-none">
-                  {`${currentUser?.branch || "Thiruporur"} Branch`}
+                  {`${currentUser?.branch || "Tiruppur"} Branch`}
                 </span>
               </div>
             </div>
@@ -2001,7 +2001,7 @@ export default function App() {
             <div className="flex items-center gap-2">
               <div className="text-right sm:block">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1 text-left sm:text-right">Active Branch</p>
-                <p className="text-xs font-black text-slate-900 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200">{currentUser?.branch || "Thiruporur"}</p>
+                <p className="text-xs font-black text-slate-900 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200">{currentUser?.branch || "Tiruppur"}</p>
               </div>
             </div>
           </div>

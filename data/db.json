@@ -3,7 +3,7 @@
     "companyName": "SNS Auto",
     "companyLogo": "",
     "address": "",
-    "city": "Thiruporur",
+    "city": "Tiruppur",
     "state": "Tamil Nadu",
     "defaultState": "Tamil Nadu",
     "country": "",
@@ -43,7 +43,7 @@
       "address": "",
       "created_at": "2026-08-08T11:01:12.853Z",
       "updated_at": "2026-08-08T11:01:12.853Z",
-      "branch": "Thiruporur"
+      "branch": "Tiruppur"
     }
   ],
   "customers": [],
@@ -79,12 +79,12 @@
   "branches": [
     {
       "id": "BR001",
-      "name": "Thiruporur",
+      "name": "Tiruppur",
       "mobile": "9876500001",
-      "email": "thiruporur@snsauto.com",
-      "address": "Thiruporur Main Road",
-      "city": "Thiruporur",
-      "area": "Thiruporur Centre",
+      "email": "tiruppur@snsauto.com",
+      "address": "Tiruppur Main Road",
+      "city": "Tiruppur",
+      "area": "Tiruppur Centre",
       "subArea": "Main Road",
       "status": "Active",
       "isDeleted": false,
@@ -99,7 +99,7 @@
       "email": "admin@auto360.com",
       "mobile": "9876543210",
       "role": "Super Admin",
-      "branch": "Thiruporur",
+      "branch": "Tiruppur",
       "branch_id": "BR001",
       "isActive": true,
       "loginTimeFrom": "00:00",

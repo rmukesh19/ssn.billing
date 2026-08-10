@@ -138,9 +138,9 @@ export default function Login({ onLogin, error, businessProfile }) {
       .catch((err) => {
         console.error("Error loading login branches", err);
         setBranches([
-          { id: "BR001", name: "Thiruporur" }
+          { id: "BR001", name: "Tiruppur" }
         ]);
-        setSelectedBranch("Thiruporur");
+        setSelectedBranch("Tiruppur");
         setIsCookieBlocked(true);
       });
   }, []);
@@ -643,11 +643,19 @@ export default function Login({ onLogin, error, businessProfile }) {
                   </div>
                   <select
                     required
-                    value={selectedBranch || "Thiruporur"}
-                    onChange={(e) => setSelectedBranch("Thiruporur")}
+                    value={selectedBranch || "Tiruppur"}
+                    onChange={(e) => setSelectedBranch(e.target.value)}
                     className="w-full pl-11 pr-10 py-3.5 bg-transparent outline-none text-sm font-semibold text-white appearance-none cursor-pointer rounded-2xl relative"
                   >
-                    <option value="Thiruporur" className="bg-[#02040a] text-white">Thiruporur</option>
+                    {branches.length > 0 ? (
+                      branches.map((b) => (
+                        <option key={b.id || b.name} value={b.name} className="bg-[#02040a] text-white">
+                          {b.name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="Tiruppur" className="bg-[#02040a] text-white">Tiruppur</option>
+                    )}
                   </select>
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 z-10">
                     <ChevronDown size={14} />
