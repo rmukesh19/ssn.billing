@@ -50,6 +50,7 @@ if [ ! -f ".env" ]; then
   echo "  Creating .env file..."
   cat > .env << 'ENVEOF'
 MONGODB_URI=mongodb+srv://mdharixtechsolutions_db_user:MFXlMhxuJObmwEbw@cluster0.umw9gkp.mongodb.net/sns-billing?retryWrites=true&w=majority&appName=Cluster0
+PORT=3004
 GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
 APP_URL=https://snsauto.harixtechsolutions.com
 ADMIN_SECRET_CODE=HarixTechAdmin2026
@@ -84,13 +85,13 @@ echo "🌐 Configuring Nginx reverse proxy..."
 cat > /etc/nginx/sites-available/sns-billing << 'NGINXEOF'
 server {
     listen 80;
-    server_name snsauto.harixtechsolutions.com 360snsauto.harixtechsolutions.com ssn.billing.harixtechsolutions.com ssnbilling.harixtechsolutions.com _;
+    server_name snsauto.harixtechsolutions.com 360snsauto.harixtechsolutions.com ssn.billing.harixtechsolutions.com ssnbilling.harixtechsolutions.com;
 
     # Increase upload size for file uploads
     client_max_body_size 50M;
 
     location / {
-        proxy_pass http://localhost:3000;
+        proxy_pass http://localhost:3004;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
