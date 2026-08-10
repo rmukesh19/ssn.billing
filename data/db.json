@@ -1,9 +1,9 @@
 {
   "business_profile": {
-    "companyName": "AUTO360 ERP",
+    "companyName": "SNS Auto",
     "companyLogo": "",
     "address": "",
-    "city": "",
+    "city": "Thiruporur",
     "state": "Tamil Nadu",
     "defaultState": "Tamil Nadu",
     "country": "",
@@ -23,7 +23,7 @@
     "upiQr": ""
   },
   "general_settings": {
-    "appName": "AUTO360 ERP",
+    "appName": "SNS Auto",
     "defaultState": "Tamil Nadu",
     "currency": "INR (₹)",
     "timezone": "Asia/Kolkata",
@@ -43,7 +43,7 @@
       "address": "",
       "created_at": "2026-08-08T11:01:12.853Z",
       "updated_at": "2026-08-08T11:01:12.853Z",
-      "branch": "Coimbatore"
+      "branch": "Thiruporur"
     }
   ],
   "customers": [],
@@ -65,7 +65,7 @@
   "companies": [
     {
       "id": "CO001",
-      "name": "Auto360 ERP Client",
+      "name": "SNS Auto Client",
       "status": "Active",
       "createdAt": "2026-07-25T00:00:00.000Z"
     }
@@ -79,39 +79,13 @@
   "branches": [
     {
       "id": "BR001",
-      "name": "Coimbatore",
+      "name": "Thiruporur",
       "mobile": "9876500001",
-      "email": "coimbatore@auto360.com",
-      "address": "123 Avinashi Road, Gandhipuram",
-      "city": "Coimbatore",
-      "area": "Gandhipuram",
-      "subArea": "Cross Cut Road",
-      "status": "Active",
-      "isDeleted": false,
-      "createdAt": "2026-07-25T00:00:00.000Z"
-    },
-    {
-      "id": "BR002",
-      "name": "Erode",
-      "mobile": "9876500002",
-      "email": "erode@auto360.com",
-      "address": "45 Brough Road near Bus Stand",
-      "city": "Erode",
-      "area": "Erode Central",
-      "subArea": "Sathy Road",
-      "status": "Active",
-      "isDeleted": false,
-      "createdAt": "2026-07-25T00:00:00.000Z"
-    },
-    {
-      "id": "BR003",
-      "name": "Salem",
-      "mobile": "9876500003",
-      "email": "salem@auto360.com",
-      "address": "78 Junction Road, Opp Train Station",
-      "city": "Salem",
-      "area": "Salem Junction",
-      "subArea": "Meyyanur",
+      "email": "thiruporur@snsauto.com",
+      "address": "Thiruporur Main Road",
+      "city": "Thiruporur",
+      "area": "Thiruporur Centre",
+      "subArea": "Main Road",
       "status": "Active",
       "isDeleted": false,
       "createdAt": "2026-07-25T00:00:00.000Z"
@@ -125,7 +99,7 @@
       "email": "admin@auto360.com",
       "mobile": "9876543210",
       "role": "Super Admin",
-      "branch": "Coimbatore",
+      "branch": "Thiruporur",
       "branch_id": "BR001",
       "isActive": true,
       "loginTimeFrom": "00:00",

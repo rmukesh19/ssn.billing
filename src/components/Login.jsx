@@ -138,12 +138,9 @@ export default function Login({ onLogin, error, businessProfile }) {
       .catch((err) => {
         console.error("Error loading login branches", err);
         setBranches([
-          { id: "BR001", name: "Coimbatore HQ" },
-          { id: "BR002", name: "Chennai Elite" },
-          { id: "BR003", name: "Erode Premium" },
-          { id: "BR004", name: "Salem Prime" }
+          { id: "BR001", name: "Thiruporur" }
         ]);
-        setSelectedBranch("Coimbatore HQ");
+        setSelectedBranch("Thiruporur");
         setIsCookieBlocked(true);
       });
   }, []);
@@ -294,7 +291,7 @@ export default function Login({ onLogin, error, businessProfile }) {
             <div>
               <div className="flex items-baseline gap-1">
                 <h1 className="text-2xl font-black uppercase tracking-tight text-white leading-none">
-                  AUTO<span className="text-blue-500 text-glow">360</span>
+                  SNS <span className="text-blue-500 text-glow">AUTO</span>
                 </h1>
                 <span className="text-[10px] bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold px-2 py-0.5 rounded-full leading-none">
                   ERP
@@ -332,7 +329,7 @@ export default function Login({ onLogin, error, businessProfile }) {
               className="space-y-4"
             >
               <h2 className="text-4xl xl:text-5xl font-black text-white tracking-tight leading-none">
-                AUTO<span className="text-blue-500">360</span>
+                SNS <span className="text-blue-500">AUTO</span>
                 <span className="block text-2xl xl:text-3xl font-bold text-slate-200 tracking-normal mt-2">
                   Auto Consultancy ERP Software
                 </span>
@@ -646,17 +643,11 @@ export default function Login({ onLogin, error, businessProfile }) {
                   </div>
                   <select
                     required
-                    value={selectedBranch}
-                    onChange={(e) => setSelectedBranch(e.target.value)}
+                    value={selectedBranch || "Thiruporur"}
+                    onChange={(e) => setSelectedBranch("Thiruporur")}
                     className="w-full pl-11 pr-10 py-3.5 bg-transparent outline-none text-sm font-semibold text-white appearance-none cursor-pointer rounded-2xl relative"
                   >
-                    <option value="" disabled className="bg-[#02040a] text-white">Select Branch Office</option>
-                    <option value="All Branches" className="bg-[#02040a] text-white">All Branches (HQ Super Admin)</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.name} className="bg-[#02040a] text-white">
-                        {b.name}
-                      </option>
-                    ))}
+                    <option value="Thiruporur" className="bg-[#02040a] text-white">Thiruporur</option>
                   </select>
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 z-10">
                     <ChevronDown size={14} />

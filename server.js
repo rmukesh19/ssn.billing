@@ -587,7 +587,7 @@ app.get("/api/settings/general", (req, res) => {
   const db = readDb();
   if (!db.general_settings) {
     db.general_settings = {
-      appName: db.business_profile?.companyName || "AUTO360 ERP",
+      appName: db.business_profile?.companyName || "SNS Auto",
       defaultState: db.business_profile?.defaultState || db.business_profile?.state || "Tamil Nadu",
       currency: "INR (₹)",
       timezone: "Asia/Kolkata",
@@ -629,7 +629,7 @@ app.get("/api/settings/profile", (req, res) => {
   const db = readDb();
   if (!db.business_profile) {
     db.business_profile = {
-      companyName: db.general_settings?.appName || "AUTO360 ERP",
+      companyName: db.general_settings?.appName || "SNS Auto",
       companyLogo: "",
       address: "",
       city: "",
@@ -694,7 +694,7 @@ app.post("/api/settings/profile", (req, res) => {
   const activeDefaultState = defaultState || state || db.business_profile?.defaultState || "Tamil Nadu";
   db.business_profile = {
     ...(db.business_profile || {}),
-    companyName: nameToUse !== undefined ? nameToUse : (db.business_profile?.companyName || "AUTO360 ERP"),
+    companyName: nameToUse !== undefined ? nameToUse : (db.business_profile?.companyName || "SNS Auto"),
     companyLogo: companyLogo !== undefined ? companyLogo : (db.business_profile?.companyLogo || ""),
     address: address !== undefined ? address : (db.business_profile?.address || ""),
     city: city !== undefined ? city : (db.business_profile?.city || ""),

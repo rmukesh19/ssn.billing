@@ -115,10 +115,10 @@ const MOCK_USERS = [
     id: "S-1",
     name: "John Super Admin",
     username: "admin",
-    email: "john@auto360.com",
+    email: "john@snsauto.com",
     mobile: "9876543210",
     role: "Super Admin",
-    branch: "Coimbatore",
+    branch: "Thiruporur",
     isActive: true,
     loginTimeFrom: "00:00",
     loginTimeTo: "23:59",
@@ -131,10 +131,10 @@ const MOCK_USERS = [
     id: "S-2",
     name: "Sarah Branch Admin",
     username: "branchadmin",
-    email: "sarah@auto360.com",
+    email: "sarah@snsauto.com",
     mobile: "9876543211",
     role: "Branch Admin",
-    branch: "Salem",
+    branch: "Thiruporur",
     isActive: true,
     loginTimeFrom: "00:00",
     loginTimeTo: "23:59",
@@ -147,10 +147,10 @@ const MOCK_USERS = [
     id: "S-3",
     name: "Mike Manager",
     username: "manager",
-    email: "mike@auto360.com",
+    email: "mike@snsauto.com",
     mobile: "9876543212",
     role: "Manager",
-    branch: "Erode",
+    branch: "Thiruporur",
     isActive: true,
     loginTimeFrom: "09:00",
     loginTimeTo: "18:00",
@@ -163,10 +163,10 @@ const MOCK_USERS = [
     id: "S-4",
     name: "Ravi Staff-Sales",
     username: "sales",
-    email: "ravi@auto360.com",
+    email: "ravi@snsauto.com",
     mobile: "9876543213",
     role: "Staff",
-    branch: "Coimbatore",
+    branch: "Thiruporur",
     isActive: true,
     loginTimeFrom: "09:00",
     loginTimeTo: "18:00",
@@ -1954,10 +1954,10 @@ export default function App() {
               </div>
               <div className="flex flex-col text-left">
                 <span className="text-xs font-black text-slate-950 leading-none uppercase tracking-tight line-clamp-1">
-                  {businessProfile.companyName || "AUTO360"}
+                  {businessProfile.companyName || "SNS Auto"}
                 </span>
                 <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 leading-none">
-                  {currentUser?.role === "Super Admin" ? (selectedBranch === "all" ? "All Branches" : `${selectedBranch} Branch`) : `${currentUser?.branch || "Coimbatore"} Branch`}
+                  {`${currentUser?.branch || "Thiruporur"} Branch`}
                 </span>
               </div>
             </div>
@@ -1999,20 +1999,7 @@ export default function App() {
             <div className="flex items-center gap-2">
               <div className="text-right sm:block">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1 text-left sm:text-right">Active Branch</p>
-                {currentUser?.role === "Super Admin" ? <select
-    value={selectedBranch}
-    onChange={(e) => setSelectedBranch(e.target.value)}
-    className="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-850 outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer transition-all"
-  >
-                    <option value="all">All Branches</option>
-                    <option value="Coimbatore">Coimbatore</option>
-                    <option value="Erode">Erode</option>
-                    <option value="Salem">Salem</option>
-                    {
-    /* Fallback support for any dynamically created branches */
-  }
-                    {branches.filter((b) => b.name !== "Coimbatore" && b.name !== "Erode" && b.name !== "Salem").map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
-                  </select> : <p className="text-xs font-black text-slate-900 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200">{currentUser?.branch || "Coimbatore"}</p>}
+                <p className="text-xs font-black text-slate-900 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200">{currentUser?.branch || "Thiruporur"}</p>
               </div>
             </div>
           </div>
