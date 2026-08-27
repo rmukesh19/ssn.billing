@@ -1530,11 +1530,13 @@ export default function App() {
           customers={branchFilteredCustomers}
           suppliers={suppliers}
           onUpdateDeals={setDeals}
+          onUpdateCustomers={setCustomers}
           onNavigate={handleNavigate}
           selectedBranch={selectedBranch}
           currentUser={currentUser}
           businessProfile={businessProfile}
           initialSearch={navigationState.search}
+          initialCustomer={navigationState.initialCustomer}
           onRefreshData={loadSyncData}
           payments={payments}
           vouchers={voucherEntries}
@@ -1572,6 +1574,7 @@ export default function App() {
           onUpdateCustomers={setCustomers}
           onNavigate={handleNavigate}
           initialVehicle={navigationState.salesVehicle}
+          initialCustomer={navigationState.initialCustomer}
           currentUser={currentUser}
           businessProfile={businessProfile}
           initialSearch={navigationState.search}

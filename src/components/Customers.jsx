@@ -257,12 +257,28 @@ export default function Customers({
   };
   const handleViewDetails = (customer) => {
     setSelectedCustomer(customer);
-    const custDeals = deals.filter(
-      (d) => !d.isDeleted && (d.customerId === customer.id || d.customerId === customer.customer_id || d.customerName === customer.customer_name || d.customerName === customer.name)
-    );
-    const custPurchases = purchases.filter(
-      (v) => !v.isDeleted && (v.sellerType === "Customer" || v.purchase_type === "Customer") && (v.sellerId === customer.id || v.seller_id === customer.customer_id || v.sellerName === customer.customer_name || v.sellerName === customer.name)
-    );
+    const cId = customer.id || customer.customer_id;
+    const cName = (customer.customer_name || customer.name || "").trim().toLowerCase();
+    const cMobile = (customer.mobile || customer.customer_mobile || "").trim();
+
+    const custDeals = deals.filter((d) => {
+      if (d.isDeleted) return false;
+      const matchId = cId && (d.customerId === cId || d.customerId === customer.customer_id);
+      const matchName = cName && d.customerName && d.customerName.trim().toLowerCase() === cName;
+      const matchMobile = cMobile && ((d.customerMobile || d.mobile || "").trim() === cMobile);
+      return Boolean(matchId || matchName || matchMobile);
+    });
+
+    const custPurchases = purchases.filter((v) => {
+      if (v.isDeleted) return false;
+      const isCustSourced = v.sellerType === "Customer" || v.purchase_type === "Customer";
+      if (!isCustSourced) return false;
+      const matchId = cId && (v.sellerId === cId || v.seller_id === cId || v.supplier_id === cId);
+      const matchName = cName && ((v.sellerName && v.sellerName.trim().toLowerCase() === cName) || (v.customerName && v.customerName.trim().toLowerCase() === cName));
+      const matchMobile = cMobile && ((v.sellerMobile || v.seller_mobile || v.mobile || "").trim() === cMobile);
+      return Boolean(matchId || matchName || matchMobile);
+    });
+
     if ((customer.customer_type === "Sell" || customer.requirement === "Sell") && custPurchases.length > 0 && custDeals.length === 0) {
       setDetailTab("purchases");
     } else {
@@ -803,12 +819,27 @@ export default function Customers({
       <AnimatePresence>
         {showDetailModal && selectedCustomer && (() => {
           const stats = calculateCustomerTotalStats(selectedCustomer, purchases, deals, payments, vouchers);
-          const custDeals = deals.filter(
-            (d) => !d.isDeleted && (d.customerId === selectedCustomer.id || d.customerId === selectedCustomer.customer_id || d.customerName === selectedCustomer.customer_name || d.customerName === selectedCustomer.name)
-          );
-          const custPurchases = purchases.filter(
-            (v) => !v.isDeleted && (v.sellerType === "Customer" || v.purchase_type === "Customer") && (v.sellerId === selectedCustomer.id || v.seller_id === selectedCustomer.customer_id || v.sellerName === selectedCustomer.customer_name || v.sellerName === selectedCustomer.name)
-          );
+          const cId = selectedCustomer.id || selectedCustomer.customer_id;
+          const cName = (selectedCustomer.customer_name || selectedCustomer.name || "").trim().toLowerCase();
+          const cMobile = (selectedCustomer.mobile || selectedCustomer.customer_mobile || "").trim();
+
+          const custDeals = deals.filter((d) => {
+            if (d.isDeleted) return false;
+            const matchId = cId && (d.customerId === cId || d.customerId === selectedCustomer.customer_id);
+            const matchName = cName && d.customerName && d.customerName.trim().toLowerCase() === cName;
+            const matchMobile = cMobile && ((d.customerMobile || d.mobile || "").trim() === cMobile);
+            return Boolean(matchId || matchName || matchMobile);
+          });
+
+          const custPurchases = purchases.filter((v) => {
+            if (v.isDeleted) return false;
+            const isCustSourced = v.sellerType === "Customer" || v.purchase_type === "Customer";
+            if (!isCustSourced) return false;
+            const matchId = cId && (v.sellerId === cId || v.seller_id === cId || v.supplier_id === cId);
+            const matchName = cName && ((v.sellerName && v.sellerName.trim().toLowerCase() === cName) || (v.customerName && v.customerName.trim().toLowerCase() === cName));
+            const matchMobile = cMobile && ((v.sellerMobile || v.seller_mobile || v.mobile || "").trim() === cMobile);
+            return Boolean(matchId || matchName || matchMobile);
+          });
 
           const isAdvanceEntry = (item) => {
             if (!item) return false;
@@ -929,46 +960,73 @@ export default function Customers({
                   </div>
 
                   {/* Context Dual Profile Tabs (Sales / Buyer vs Purchases / Seller) */}
-                  <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-                    <button
-                      type="button"
-                      onClick={() => setDetailTab("sales")}
-                      className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border outline-none",
-                        detailTab === "sales"
-                          ? "bg-brand-600 text-white border-brand-600 shadow-sm"
-                          : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
-                      )}
-                    >
-                      <Handshake size={15} />
-                      <span>Sales Deals (Buyer Context)</span>
-                      <span className={cn(
-                        "px-1.5 py-0.5 rounded-full text-[10px] font-black",
-                        detailTab === "sales" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
-                      )}>
-                        {custDeals.length}
-                      </span>
-                    </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDetailTab("sales")}
+                        className={cn(
+                          "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border outline-none",
+                          detailTab === "sales"
+                            ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+                            : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                        )}
+                      >
+                        <Handshake size={15} />
+                        <span>Sales Deals (Buyer Context)</span>
+                        <span className={cn(
+                          "px-1.5 py-0.5 rounded-full text-[10px] font-black",
+                          detailTab === "sales" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                        )}>
+                          {custDeals.length}
+                        </span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setDetailTab("purchases")}
-                      className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border outline-none",
-                        detailTab === "purchases"
-                          ? "bg-purple-600 text-white border-purple-600 shadow-sm"
-                          : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
-                      )}
-                    >
-                      <Car size={15} />
-                      <span>Sourced Purchases (Seller Context)</span>
-                      <span className={cn(
-                        "px-1.5 py-0.5 rounded-full text-[10px] font-black",
-                        detailTab === "purchases" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
-                      )}>
-                        {custPurchases.length}
-                      </span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setDetailTab("purchases")}
+                        className={cn(
+                          "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border outline-none",
+                          detailTab === "purchases"
+                            ? "bg-purple-600 text-white border-purple-600 shadow-sm"
+                            : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                        )}
+                      >
+                        <Car size={15} />
+                        <span>Sourced Purchases (Seller Context)</span>
+                        <span className={cn(
+                          "px-1.5 py-0.5 rounded-full text-[10px] font-black",
+                          detailTab === "purchases" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                        )}>
+                          {custPurchases.length}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowDetailModal(false);
+                          if (onNavigate) onNavigate("purchase", { initialCustomer: selectedCustomer });
+                        }}
+                        className="flex items-center gap-1 px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-extrabold hover:bg-amber-100 transition-all"
+                      >
+                        <PlusCircle size={14} />
+                        <span>New Purchase Entry</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowDetailModal(false);
+                          if (onNavigate) onNavigate("sales", { initialCustomer: selectedCustomer });
+                        }}
+                        className="flex items-center gap-1 px-3 py-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs font-extrabold hover:bg-emerald-100 transition-all"
+                      >
+                        <PlusCircle size={14} />
+                        <span>New Sales Deal</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Customer Financial Metrics Box - STRICTLY ISOLATED BY ACTIVE TAB */}

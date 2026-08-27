@@ -88,11 +88,14 @@ export default function PurchasesListAndForm({
   customers,
   suppliers,
   onUpdateDeals,
+  onUpdateCustomers,
   onNavigate,
   selectedBranch = "all",
   currentUser,
   businessProfile,
   initialSearch,
+  initialCustomer,
+  onRefreshData,
   payments = [],
   vouchers = []
 }) {
@@ -101,11 +104,35 @@ export default function PurchasesListAndForm({
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [searchQuery, setSearchQuery] = useState(initialSearch || "");
 
+  const [customerFlow, setCustomerFlow] = useState("existing");
+  const [newCustomerName, setNewCustomerName] = useState("");
+  const [newCustomerMobile, setNewCustomerMobile] = useState("");
+  const [newCustomerCity, setNewCustomerCity] = useState("");
+  const [newCustomerArea, setNewCustomerArea] = useState("");
+  const [newCustomerSubArea, setNewCustomerSubArea] = useState("");
+  const [newCustomerAddress, setNewCustomerAddress] = useState("");
+
   useEffect(() => {
     if (initialSearch !== undefined) {
       setSearchQuery(initialSearch);
     }
   }, [initialSearch]);
+
+  useEffect(() => {
+    if (initialCustomer) {
+      setShowAddEditModal(true);
+      setIsEditMode(false);
+      const cId = initialCustomer.id || initialCustomer.customer_id;
+      setFormState(prev => ({
+        ...prev,
+        purchase_type: "Customer",
+        seller_id: cId,
+        seller_name: initialCustomer.name || initialCustomer.customer_name || "",
+        seller_mobile: initialCustomer.mobile || initialCustomer.customer_mobile || "",
+        seller_address: initialCustomer.address || ""
+      }));
+    }
+  }, [initialCustomer]);
   const [localFrom, setLocalFrom] = useState(() => localStorage.getItem("financialYearFrom") || "2025-04-01");
   const [localTo, setLocalTo] = useState(() => localStorage.getItem("financialYearTo") || "2026-03-31");
   const [fromDate, setFromDate] = useState(() => localStorage.getItem("financialYearFrom") || "2025-04-01");
@@ -346,6 +373,21 @@ export default function PurchasesListAndForm({
       return;
     }
     const type = formState.purchase_type;
+    if (type === "Customer") {
+      const localCust = customers.find((c) => c.id === sellerId || c.customer_id === sellerId);
+      if (localCust) {
+        setFormState((prev) => ({
+          ...prev,
+          seller_id: sellerId,
+          seller_name: localCust.name || localCust.customer_name || "",
+          seller_mobile: localCust.mobile || localCust.customer_mobile || "",
+          seller_city_id: localCust.city_id || "",
+          seller_area_id: localCust.area_id || "",
+          seller_sub_area_id: localCust.sub_area_id || "",
+          seller_address: localCust.address || ""
+        }));
+      }
+    }
     const url = type === "Customer" ? `/api/customers/fetch/${sellerId}` : `/api/suppliers/fetch/${sellerId}`;
     try {
       const res = await fetch(url);
@@ -354,16 +396,76 @@ export default function PurchasesListAndForm({
         setFormState((prev) => ({
           ...prev,
           seller_id: sellerId,
-          seller_name: sellerData.customer_name || sellerData.supplier_name || "",
-          seller_mobile: sellerData.customer_mobile || sellerData.supplier_mobile || "",
-          seller_city_id: sellerData.city_id || "",
-          seller_area_id: sellerData.area_id || "",
-          seller_sub_area_id: sellerData.sub_area_id || "",
-          seller_address: sellerData.address || ""
+          seller_name: sellerData.customer_name || sellerData.supplier_name || sellerData.name || prev.seller_name,
+          seller_mobile: sellerData.customer_mobile || sellerData.supplier_mobile || sellerData.mobile || prev.seller_mobile,
+          seller_city_id: sellerData.city_id || prev.seller_city_id,
+          seller_area_id: sellerData.area_id || prev.seller_area_id,
+          seller_sub_area_id: sellerData.sub_area_id || prev.seller_sub_area_id,
+          seller_address: sellerData.address || prev.seller_address
         }));
       }
     } catch (e) {
       console.error("Error loading seller auto fetch details", e);
+    }
+  };
+
+  const handleQuickAddCustomer = async () => {
+    if (!newCustomerName.trim() || !newCustomerMobile.trim()) {
+      alert("Please enter Customer Name and Mobile Number");
+      return;
+    }
+    try {
+      const newCustPayload = {
+        name: newCustomerName.trim(),
+        mobile: newCustomerMobile.trim(),
+        city: newCustomerCity.trim() || "Coimbatore",
+        area: newCustomerArea.trim(),
+        subArea: newCustomerSubArea.trim(),
+        address: newCustomerAddress.trim(),
+        customer_type: "Sell",
+        requirement: "Sell",
+        status: "Direct Purchase Seller",
+        branch: currentUser?.branch || selectedBranch || "Coimbatore"
+      };
+
+      const res = await fetch("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newCustPayload)
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const saved = data.customer || { ...newCustPayload, id: data.id || `CUST-${Date.now()}` };
+        if (onUpdateCustomers) {
+          onUpdateCustomers((prev) => [...prev, saved]);
+        }
+        if (onRefreshData) onRefreshData();
+
+        const savedId = saved.id || saved.customer_id;
+        setFormState((prev) => ({
+          ...prev,
+          purchase_type: "Customer",
+          seller_id: savedId,
+          seller_name: saved.name || saved.customer_name || newCustomerName.trim(),
+          seller_mobile: saved.mobile || saved.customer_mobile || newCustomerMobile.trim(),
+          seller_address: saved.address || newCustomerAddress.trim()
+        }));
+
+        setCustomerFlow("existing");
+        setNewCustomerName("");
+        setNewCustomerMobile("");
+        setNewCustomerCity("");
+        setNewCustomerArea("");
+        setNewCustomerSubArea("");
+        setNewCustomerAddress("");
+        alert(`Customer "${saved.name || newCustomerName.trim()}" created successfully and selected as seller!`);
+      } else {
+        alert("Failed to create customer. Please try again.");
+      }
+    } catch (err) {
+      console.error("[Quick Add Customer Error]", err);
+      alert("Error saving customer. Please try again.");
     }
   };
   const compressImage = (file, maxWidth = 1600, maxHeight = 1600, quality = 0.8) => {
@@ -2131,64 +2233,177 @@ export default function PurchasesListAndForm({
                     </div>
                   </div>
 
-                  {
-    /* Dynamic Seller Selection Box depending on Sourcing type */
-  }
+                  {/* Dynamic Seller Selection Box depending on Sourcing type */}
                   <div className="bg-amber-50/40 p-4 rounded-xl border border-amber-200/50 space-y-4">
-                    <div className="flex justify-between items-center">
-                      <h4 className="text-xs font-bold text-amber-800 uppercase tracking-widest">Dynamic Sourced Contact Selector</h4>
-                      <p className="text-[10px] text-slate-400 font-bold">Auto loads address information automatically on select</p>
+                    <div className="flex flex-wrap justify-between items-center gap-2">
+                      <div>
+                        <h4 className="text-xs font-bold text-amber-800 uppercase tracking-widest">Dynamic Sourced Contact Selector</h4>
+                        <p className="text-[10px] text-slate-400 font-bold">Auto loads seller contact & address information</p>
+                      </div>
+                      {formState.purchase_type === "Customer" && (
+                        <div className="flex items-center gap-1.5 bg-amber-100/70 p-1 rounded-lg border border-amber-200">
+                          <button
+                            type="button"
+                            onClick={() => setCustomerFlow("existing")}
+                            className={cn(
+                              "px-2.5 py-1 text-xs font-bold rounded-md transition-all",
+                              customerFlow === "existing" ? "bg-amber-700 text-white shadow-sm" : "text-amber-800 hover:bg-amber-200/50"
+                            )}
+                          >
+                            Existing Customer
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCustomerFlow("new")}
+                            className={cn(
+                              "px-2.5 py-1 text-xs font-bold rounded-md transition-all flex items-center gap-1",
+                              customerFlow === "new" ? "bg-amber-700 text-white shadow-sm" : "text-amber-800 hover:bg-amber-200/50"
+                            )}
+                          >
+                            + Direct Add Customer
+                          </button>
+                        </div>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {formState.purchase_type === "Customer" ? <div className="space-y-1">
-                          <label className="text-xs font-extrabold text-amber-800 uppercase tracking-widest">Customer ID Dropdown</label>
-                          <select
-    required
-    value={formState.seller_id}
-    onChange={(e) => handleSellerChange(e.target.value)}
-    className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-  >
-                            <option value="">-- Choose Customer (Seller) --</option>
-                            {customers
-                              .filter((c) => !c.isDeleted && ((c.customer_type === "Sell" || c.requirement === "Sell" || (c.customer_type !== "Buy" && c.requirement !== "Buy")) || c.id === formState.seller_id))
-                              .map((c) => {
-                                const roleSuffix = (c.name || "").includes("(Seller)") ? "" : " (Seller)";
-                                return (
-                                  <option key={c.id} value={c.id}>
-                                    {c.id} - {c.name}{roleSuffix}
+                      {formState.purchase_type === "Customer" ? (
+                        customerFlow === "existing" ? (
+                          <div className="space-y-1">
+                            <label className="text-xs font-extrabold text-amber-800 uppercase tracking-widest">Customer Dropdown</label>
+                            <select
+                              required
+                              value={formState.seller_id}
+                              onChange={(e) => handleSellerChange(e.target.value)}
+                              className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
+                            >
+                              <option value="">-- Choose Customer (Seller) --</option>
+                              {customers
+                                .filter((c) => !c.isDeleted)
+                                .map((c) => (
+                                  <option key={c.id || c.customer_id} value={c.id || c.customer_id}>
+                                    {c.id || c.customer_id} - {c.name || c.customer_name} ({c.mobile || c.customer_mobile || "No Mobile"})
                                   </option>
-                                );
-                              })}
-                          </select>
-                        </div> : <div className="space-y-1">
+                                ))}
+                            </select>
+                          </div>
+                        ) : (
+                          <div className="space-y-3 bg-white p-3.5 rounded-xl border border-amber-300 col-span-2 shadow-sm">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-extrabold text-amber-900 uppercase tracking-wider">Direct Customer Entry</span>
+                              <span className="text-[10px] text-amber-700 font-medium">Create and immediately link customer to this purchase</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                              <div>
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1">Full Name *</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. Ramesh Kumar"
+                                  value={newCustomerName}
+                                  onChange={(e) => setNewCustomerName(e.target.value)}
+                                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-amber-500 outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1">Mobile Number *</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. 9876543210"
+                                  value={newCustomerMobile}
+                                  onChange={(e) => setNewCustomerMobile(e.target.value)}
+                                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-amber-500 outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1">City</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. Coimbatore"
+                                  value={newCustomerCity}
+                                  onChange={(e) => setNewCustomerCity(e.target.value)}
+                                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-amber-500 outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1">Area</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. RS Puram"
+                                  value={newCustomerArea}
+                                  onChange={(e) => setNewCustomerArea(e.target.value)}
+                                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-amber-500 outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1">Sub Area</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. West Colony"
+                                  value={newCustomerSubArea}
+                                  onChange={(e) => setNewCustomerSubArea(e.target.value)}
+                                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-amber-500 outline-none"
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-bold text-slate-600 block mb-1">Full Address</label>
+                                <input
+                                  type="text"
+                                  placeholder="Street / Door No."
+                                  value={newCustomerAddress}
+                                  onChange={(e) => setNewCustomerAddress(e.target.value)}
+                                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-slate-800 font-bold focus:ring-2 focus:ring-amber-500 outline-none"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setCustomerFlow("existing")}
+                                className="px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg font-bold text-xs hover:bg-slate-200"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleQuickAddCustomer}
+                                className="px-4 py-1.5 bg-amber-600 text-white rounded-lg font-bold text-xs hover:bg-amber-700 shadow-sm transition-all"
+                              >
+                                + Save & Select Seller Customer
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      ) : (
+                        <div className="space-y-1">
                           <label className="text-xs font-extrabold text-amber-800 uppercase tracking-widest">Supplier ID Dropdown</label>
                           <select
-    required
-    value={formState.seller_id}
-    onChange={(e) => handleSellerChange(e.target.value)}
-    className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
-  >
+                            required
+                            value={formState.seller_id}
+                            onChange={(e) => handleSellerChange(e.target.value)}
+                            className="w-full px-4 py-2.5 bg-white border border-amber-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-700"
+                          >
                             <option value="">-- Choose Supplier --</option>
-                            {suppliers.filter((s) => !s.isDeleted).map((s) => <option key={s.id} value={s.id}>
+                            {suppliers.filter((s) => !s.isDeleted).map((s) => (
+                              <option key={s.id} value={s.id}>
                                 {s.id} - {s.name}
-                              </option>)}
+                              </option>
+                            ))}
                           </select>
-                        </div>}
+                        </div>
+                      )}
 
-                      {
-    /* Display Read Only Fields loaded dynamically */
-  }
-                      <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-500 sm:col-span-1 self-center bg-white p-3 rounded-xl border border-amber-100">
-                        <div>
-                          <span className="text-[9px] text-slate-400 block uppercase font-bold">Name</span>
-                          <span className="text-slate-800 font-bold block truncate">{formState.seller_name || "Loading..."}</span>
+                      {customerFlow === "existing" && (
+                        <div className="grid grid-cols-2 gap-2 text-xs font-medium text-slate-500 sm:col-span-1 self-center bg-white p-3 rounded-xl border border-amber-100">
+                          <div>
+                            <span className="text-[9px] text-slate-400 block uppercase font-bold">Name</span>
+                            <span className="text-slate-800 font-bold block truncate">{formState.seller_name || "Select Seller..."}</span>
+                          </div>
+                          <div>
+                            <span className="text-[9px] text-slate-400 block uppercase font-bold">Mobile Line</span>
+                            <span className="text-slate-800 font-bold block">{formState.seller_mobile || "Select Seller..."}</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="text-[9px] text-slate-400 block uppercase font-bold">Mobile Line</span>
-                          <span className="text-slate-800 font-bold block">{formState.seller_mobile || "Loading..."}</span>
-                        </div>
-                      </div>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">

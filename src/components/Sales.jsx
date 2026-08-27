@@ -229,9 +229,10 @@ export default function Sales({
   };
   const filteredCustomers = useMemo(() => customers.filter(
     (c) => !c.isDeleted && 
-      ((c.customer_type === "Buy" || c.requirement === "Buy" || (c.customer_type !== "Sell" && c.requirement !== "Sell")) || c.id === selectedCustomer?.id) &&
-      (c.name.toLowerCase().includes(customerSearch.toLowerCase()) || c.mobile.includes(customerSearch) || (c.id && c.id.toLowerCase().includes(customerSearch.toLowerCase())))
-  ), [customers, customerSearch, selectedCustomer]);
+      ((c.name || c.customer_name || "").toLowerCase().includes(customerSearch.toLowerCase()) || 
+       (c.mobile || c.customer_mobile || "").includes(customerSearch) || 
+       (c.id && c.id.toLowerCase().includes(customerSearch.toLowerCase())))
+  ), [customers, customerSearch]);
   const filteredVehicles = useMemo(() => vehicles.filter(
     (v) => v.status === "Available" && !v.isDeleted && (v.name.toLowerCase().includes(vehicleSearch.toLowerCase()) || v.regNo.toLowerCase().includes(vehicleSearch.toLowerCase()))
   ), [vehicles, vehicleSearch]);
