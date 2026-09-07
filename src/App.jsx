@@ -46,7 +46,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import StockSearch from "./components/StockSearch";
 import axios from "axios";
-const LOGO_URL = "https://raw.githubusercontent.com/stackblitz/stackblitz-images/main/auto360-logo.png";
+const LOGO_URL = "/logo.svg";
 
 // Intercept all native fetch calls to securely inject role, branch and admin headers on client-side requests
 const originalFetch = window.fetch;
@@ -628,8 +628,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const titleName = businessProfile?.companyName || "SNS AUTO ERP";
-    document.title = `${titleName} | Auto Consultancy & Billing`;
+    const titleName = businessProfile?.companyName || "SNS Auto";
+    document.title = `${titleName} | Auto Consultancy`;
   }, [businessProfile]);
 
   const loadSyncData = useCallback(async () => {
