@@ -69,8 +69,10 @@ try {
       if (isLocal) {
         const currentUserStr = localStorage.getItem("currentUser");
         const adminToken = localStorage.getItem("adminToken") || "";
+        const sessionToken = localStorage.getItem("sessionToken") || "";
         const customHeaders = {
-          ...(adminToken ? { "x-admin-token": adminToken } : {})
+          ...(adminToken ? { "x-admin-token": adminToken } : {}),
+          ...(sessionToken ? { "authorization": `Bearer ${sessionToken}` } : {})
         };
         if (currentUserStr) {
           try {
@@ -382,31 +384,9 @@ export default function App() {
   const [expenses, setExpenses] = useState([]);
   const [ledgers, setLedgers] = useState([]);
   const [voucherEntries, setVoucherEntries] = useState([]);
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    try {
-      const saved = localStorage.getItem("isLoggedIn");
-      const expiry = localStorage.getItem("sessionExpiry");
-      if (saved === "true" && expiry && Date.now() < Number(expiry)) {
-        localStorage.setItem("sessionExpiry", (Date.now() + 2 * 60 * 60 * 1000).toString());
-        return true;
-      }
-    } catch (e) {
-      console.warn("localStorage isLoggedIn access error:", e);
-    }
-    return false;
-  });
-  const [currentUser, setCurrentUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem("currentUser");
-      const expiry = localStorage.getItem("sessionExpiry");
-      if (saved && expiry && Date.now() < Number(expiry)) {
-        return JSON.parse(saved);
-      }
-    } catch (err) {
-      console.warn("localStorage currentUser access error:", err);
-    }
-    return null;
-  });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
   const [loginError, setLoginError] = useState("");
 
   const [isSoftwareOwner, setIsSoftwareOwner] = useState(!!localStorage.getItem("adminToken"));
@@ -414,6 +394,62 @@ export default function App() {
   const [licenseInfo, setLicenseInfo] = useState({ status: "Active", licenseKey: "" });
   const [adminAuthCode, setAdminAuthCode] = useState("");
   const [adminAuthError, setAdminAuthError] = useState("");
+
+  // Verify Session Token on App Load
+  useEffect(() => {
+    const verifySession = async () => {
+      try {
+        const token = localStorage.getItem("sessionToken");
+        const expiry = localStorage.getItem("sessionExpiry");
+        const savedUserStr = localStorage.getItem("currentUser");
+
+        if (!token || !savedUserStr || (expiry && Date.now() >= Number(expiry))) {
+          // No valid session stored
+          localStorage.removeItem("isLoggedIn");
+          localStorage.removeItem("currentUser");
+          localStorage.removeItem("sessionToken");
+          localStorage.removeItem("sessionExpiry");
+          setIsLoggedIn(false);
+          setCurrentUser(null);
+          setIsAuthChecking(false);
+          return;
+        }
+
+        const res = await fetch("/api/auth/verify", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.valid && data.user) {
+            setIsLoggedIn(true);
+            setCurrentUser(data.user);
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("currentUser", JSON.stringify(data.user));
+            // Extend session expiry
+            localStorage.setItem("sessionExpiry", (Date.now() + 8 * 60 * 60 * 1000).toString());
+          } else {
+            throw new Error("Invalid session verification");
+          }
+        } else {
+          throw new Error("Session verification rejected by server");
+        }
+      } catch (err) {
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("currentUser");
+        localStorage.removeItem("sessionToken");
+        localStorage.removeItem("sessionExpiry");
+        setIsLoggedIn(false);
+        setCurrentUser(null);
+      } finally {
+        setIsAuthChecking(false);
+      }
+    };
+
+    verifySession();
+  }, []);
 
   useEffect(() => {
     const fetchLicense = async () => {
@@ -1137,11 +1173,14 @@ export default function App() {
     
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("currentUser");
+    localStorage.removeItem("sessionToken");
     localStorage.removeItem("sessionExpiry");
     localStorage.removeItem("currentLoginReportId");
+    sessionStorage.clear();
     setIsLoggedIn(false);
     setCurrentUser(null);
     setActiveView("dashboard");
+    navigate("/", { replace: true });
   };
 
   // Auto session duration timer verification
@@ -1153,10 +1192,9 @@ export default function App() {
         const timeLeft = Number(expiry) - Date.now();
         if (timeLeft <= 0) {
           handleLogout(true);
-        } else if (timeLeft < 15 * 60 * 1000) {
-          // extend session auto due to active focus
-          localStorage.setItem("sessionExpiry", (Date.now() + 2 * 60 * 60 * 1000).toString());
         }
+      } else {
+        handleLogout(true);
       }
     }, 15 * 1000); // 15 seconds
     return () => clearInterval(interval);
@@ -1500,6 +1538,15 @@ export default function App() {
 
         {/* Global Secret Admin Auth Modal */}
         {showSecretAdminAuthModal && renderSecretAdminAuthModal()}
+      </div>
+    );
+  }
+
+  if (isAuthChecking) {
+    return (
+      <div className="min-h-screen bg-[#02040a] flex flex-col items-center justify-center space-y-3 font-sans select-none">
+        <div className="w-10 h-10 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-bold text-slate-400 font-mono tracking-wider">Verifying Session Security...</p>
       </div>
     );
   }

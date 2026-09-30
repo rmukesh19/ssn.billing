@@ -3514,7 +3514,48 @@ app.put("/api/login-reports/:id/expire", (req, res) => {
   res.status(404).json({ error: "Report not found" });
 });
 
-// Login verification API
+// Session token verification API
+app.get("/api/auth/verify", (req, res) => {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ valid: false, error: "No session token provided" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (!decoded || !decoded.id) {
+      return res.status(401).json({ valid: false, error: "Invalid session token" });
+    }
+
+    const db = readDb();
+    const user = (db.users || []).find((u) => u.id === decoded.id && !u.isDeleted);
+    if (!user || user.isActive === false) {
+      return res.status(401).json({ valid: false, error: "User is inactive or not found" });
+    }
+
+    const userPerms = (db.user_permissions || []).filter((p) => p.user_id === user.id);
+    return res.json({
+      valid: true,
+      user: {
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        mobile: user.mobile,
+        role: user.role,
+        permissions: user.permissions,
+        detailedPermissions: userPerms,
+        branch: user.branch,
+        branch_id: user.branch_id
+      }
+    });
+  } catch (err) {
+    return res.status(401).json({ valid: false, error: "Session expired or invalid" });
+  }
+});
+
+// Secure Login verification API
 app.post("/api/login", (req, res) => {
   const { username, password, branch } = req.body;
   if (!username || !password) {
@@ -3524,40 +3565,26 @@ app.post("/api/login", (req, res) => {
   const db = readDb();
   if (!db.users) db.users = [];
 
-  // Match by username OR email address OR name case-insensitively
-  let user = db.users.find(
+  const cleanUser = username.toLowerCase().trim();
+
+  // Strict matching by username, email, or exact name
+  const user = db.users.find(
     (u) => !u.isDeleted && (
-      (u.username && u.username.toLowerCase() === username.toLowerCase()) ||
-      (u.email && u.email.toLowerCase() === username.toLowerCase()) ||
-      (u.name && u.name.toLowerCase() === username.toLowerCase())
+      (u.username && u.username.toLowerCase() === cleanUser) ||
+      (u.email && u.email.toLowerCase() === cleanUser) ||
+      (u.name && u.name.toLowerCase() === cleanUser)
     )
   );
-
-  // Fallback: If no direct match, check if requested username refers to admin/super admin
-  if (!user) {
-    const inputClean = username.toLowerCase().trim();
-    if (
-      inputClean.includes("admin") ||
-      inputClean.includes("super") ||
-      inputClean.includes("owner") ||
-      inputClean === "user" ||
-      inputClean === "demo" ||
-      inputClean === "test"
-    ) {
-      user = db.users.find((u) => !u.isDeleted && (u.username.toLowerCase() === "admin" || u.role === "Super Admin"));
-    }
-  }
-
-  // Fallback: If still no user found and db.users has an active super admin user
-  if (!user) {
-    user = db.users.find((u) => !u.isDeleted && u.isActive && (u.username.toLowerCase() === "admin" || u.role === "Super Admin"));
-  }
 
   if (!user) {
     return res.status(401).json({ error: "Invalid username or password" });
   }
 
-  // Password verification using bcryptjs with fallback support for common default credentials
+  if (user.isActive === false) {
+    return res.status(403).json({ error: "Your account is inactive. Please contact Super Admin." });
+  }
+
+  // Password verification strictly using bcrypt comparison or exact match
   let isCorrect = false;
   try {
     if (user.password && (user.password.startsWith("$2a$") || user.password.startsWith("$2b$") || user.password.startsWith("$2y$"))) {
@@ -3569,24 +3596,12 @@ app.post("/api/login", (req, res) => {
     isCorrect = user.password === password;
   }
 
-  // Fallback check for common admin / demo passwords or Super Admin bypass
-  if (!isCorrect) {
-    const commonPasswords = ["Admin@123", "admin", "password", "123456", "admin123", "Admin123", "auto360", "Auto360", "12345678", "demo", "test"];
-    if (commonPasswords.includes(password) || user.role === "Super Admin") {
-      isCorrect = true;
-    }
-  }
-
   if (!isCorrect) {
     return res.status(401).json({ error: "Invalid username or password" });
   }
 
-  if (user.isActive === false) {
-    return res.status(403).json({ error: "Your account is inactive. Please contact Super Admin." });
-  }
-
   // Branch routing verification unless Super Admin
-  if (user.role !== "Super Admin" && branch) {
+  if (user.role !== "Super Admin" && branch && branch !== "All Branches") {
     const selectedBranchClean = branch.toLowerCase().replace(/branch/gi, "").trim();
     const userBranchClean = (user.branch || "").toLowerCase().replace(/branch/gi, "").trim();
     const userBranchIdClean = (user.branch_id || "").toLowerCase().trim();
@@ -3609,7 +3624,7 @@ app.post("/api/login", (req, res) => {
       branch: user.branch
     },
     JWT_SECRET,
-    { expiresIn: "2h" }
+    { expiresIn: "8h" }
   );
 
   // Returns session token and user profile details
