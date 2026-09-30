@@ -42,6 +42,7 @@ export default function Masters({
   onUpdateCustomers,
   initialTab,
   initialSubTab,
+  initialSearch,
   currentUser,
   isSoftwareOwner
 }) {
@@ -136,6 +137,12 @@ export default function Masters({
   const [generalError, setGeneralError] = useState(null);
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingSupplier, setViewingSupplier] = useState(null);
+  useEffect(() => {
+    if (initialSearch !== undefined && initialSearch !== "") {
+      setSupSearch(initialSearch);
+      setSupPage(1);
+    }
+  }, [initialSearch]);
   useEffect(() => {
     fetchAllLocationData();
   }, [propCities, propAreas, propSubAreas]);

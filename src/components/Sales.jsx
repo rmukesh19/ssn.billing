@@ -88,8 +88,13 @@ export default function Sales({
   };
 
   useEffect(() => {
-    if (initialSearch !== undefined) {
+    if (initialSearch !== undefined && initialSearch !== "") {
       setSearchQuery(initialSearch);
+      setActiveTab("all");
+      setFromDate("");
+      setToDate("");
+      setLocalFrom("");
+      setLocalTo("");
     }
   }, [initialSearch]);
   const [localFrom, setLocalFrom] = useState(() => localStorage.getItem("financialYearFrom") || "2025-04-01");
@@ -191,11 +196,23 @@ export default function Sales({
   const filteredDeals = useMemo(
     () => (deals || []).filter((d) => {
       if (!d) return false;
-      const dId = String(d.id || d.deal_id || "");
-      const cName = String(d.customerName || d.customer_name || "");
-      const vName = String(d.vehicleName || d.vehicle_name || "");
-      const q = (searchQuery || "").toLowerCase();
-      const matchesSearch = dId.toLowerCase().includes(q) || cName.toLowerCase().includes(q) || vName.toLowerCase().includes(q);
+      const q = (searchQuery || "").toLowerCase().trim();
+      const cleanQ = q.replace(/[^a-z0-9]/gi, "");
+      const dId = String(d.id || d.deal_id || d.sale_id || "").toLowerCase();
+      const cleanDId = dId.replace(/[^a-z0-9]/gi, "");
+      const cName = String(d.customerName || d.customer_name || "").toLowerCase();
+      const vName = String(d.vehicleName || d.vehicle_name || d.vehicleDetails || "").toLowerCase();
+      const cleanVName = vName.replace(/[^a-z0-9]/gi, "");
+      const rNo = String(d.regNo || d.reg_no || "").toLowerCase();
+      const cleanReg = rNo.replace(/[^a-z0-9]/gi, "");
+
+      const matchesSearch = !q ||
+        dId.includes(q) ||
+        cName.includes(q) ||
+        vName.includes(q) ||
+        rNo.includes(q) ||
+        (cleanQ && (cleanDId.includes(cleanQ) || cleanVName.includes(cleanQ) || cleanReg.includes(cleanQ)));
+
       const matchesTab = activeTab === "all" || (activeTab === "completed" && d.status === "Completed") || (activeTab === "pending" && d.status === "Pending");
       const isWithinFrom = fromDate ? (d.date || "") >= fromDate : true;
       const isWithinTo = toDate ? (d.date || "") <= toDate : true;
@@ -323,12 +340,24 @@ export default function Sales({
     pan: null
   });
 
-  const filteredCustomers = useMemo(() => (customers || []).filter(
-    (c) => c && !c.isDeleted && 
-      ((c.name || c.customer_name || "").toLowerCase().includes((customerSearch || "").toLowerCase()) || 
-       (c.mobile || c.customer_mobile || "").includes(customerSearch || "") || 
-       (c.id && String(c.id).toLowerCase().includes((customerSearch || "").toLowerCase())))
-  ), [customers, customerSearch]);
+  const filteredCustomers = useMemo(() => {
+    const q = (customerSearch || "").toLowerCase().trim();
+    const cleanQ = q.replace(/[^a-z0-9]/gi, "");
+    return (customers || []).filter((c) => {
+      if (!c || c.isDeleted) return false;
+      if (!q) return true;
+      const cId = String(c.id || c.customer_id || "").toLowerCase();
+      const cleanId = cId.replace(/[^a-z0-9]/gi, "");
+      const name = String(c.name || c.customer_name || "").toLowerCase();
+      const mobile = String(c.mobile || c.customer_mobile || "").toLowerCase();
+      return (
+        name.includes(q) ||
+        mobile.includes(q) ||
+        cId.includes(q) ||
+        (cleanQ && cleanId.includes(cleanQ))
+      );
+    });
+  }, [customers, customerSearch]);
 
   const filteredVehicles = useMemo(() => {
     return (vehicles || []).filter((v) => {
@@ -344,14 +373,27 @@ export default function Sales({
 
       if (!vehicleSearch || !vehicleSearch.trim()) return true;
       const q = vehicleSearch.toLowerCase().trim();
-      const nameStr = String(v.name || v.vehicle_name || "").toLowerCase();
+      const cleanQ = q.replace(/[^a-z0-9]/gi, "");
+      const vId = String(v.id || v.purchase_id || v.purchaseNo || "").toLowerCase();
+      const cleanId = vId.replace(/[^a-z0-9]/gi, "");
+      const nameStr = String(v.name || v.vehicle_name || v.vehicle_name_id || "").toLowerCase();
       const regStr = String(v.regNo || v.reg_no || "").toLowerCase();
+      const cleanReg = regStr.replace(/[^a-z0-9]/gi, "");
       const brandStr = vBrand.toLowerCase();
       const typeStr = vType.toLowerCase();
       const fuelStr = String(v.fuelType || v.fuel_type || "").toLowerCase();
       const yearStr = String(v.year || v.model_details || "").toLowerCase();
 
-      return nameStr.includes(q) || regStr.includes(q) || brandStr.includes(q) || typeStr.includes(q) || fuelStr.includes(q) || yearStr.includes(q);
+      return (
+        nameStr.includes(q) ||
+        regStr.includes(q) ||
+        vId.includes(q) ||
+        brandStr.includes(q) ||
+        typeStr.includes(q) ||
+        fuelStr.includes(q) ||
+        yearStr.includes(q) ||
+        (cleanQ && (cleanId.includes(cleanQ) || cleanReg.includes(cleanQ)))
+      );
     });
   }, [vehicles, vehicleSearch, selectedVehicleType, selectedVehicleBrand, editingDeal]);
   const totalPrice = Number(formData.sellingPrice || 0) + Number(formData.consultancyFees || 0);

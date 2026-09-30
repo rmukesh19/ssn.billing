@@ -114,6 +114,36 @@ const ensureAdminUser = () => {
 // Run administrative seeder
 ensureAdminUser();
 
+// Universal flexible matcher for IDs, registration numbers, phone numbers, and names
+function matchSearchQuery(fieldValue, query) {
+  if (fieldValue === undefined || fieldValue === null || query === undefined || query === null) return false;
+  const strField = String(fieldValue).toLowerCase().trim();
+  const strQuery = String(query).toLowerCase().trim();
+  if (!strQuery) return true;
+
+  // 1. Direct substring match
+  if (strField.includes(strQuery)) return true;
+
+  // 2. Stripped alphanumeric matching (handles "#PUR527", "PUR-527", "PUR 527", "TN 39DC7264", etc.)
+  const cleanField = strField.replace(/[^a-z0-9]/gi, "");
+  const cleanQuery = strQuery.replace(/[^a-z0-9]/gi, "");
+
+  if (cleanQuery && cleanField) {
+    if (cleanField.includes(cleanQuery) || cleanQuery.includes(cleanField)) {
+      return true;
+    }
+  }
+
+  // 3. Digits-only matching for IDs / phones / reg numbers (e.g. searching "527" matching "PUR00527" or "PUR527")
+  const digitsQuery = strQuery.replace(/\D/g, "");
+  const digitsField = strField.replace(/\D/g, "");
+  if (digitsQuery && digitsQuery.length >= 2 && digitsField && digitsField.includes(digitsQuery)) {
+    return true;
+  }
+
+  return false;
+}
+
 const app = express();
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 app.use(express.json());
@@ -1134,23 +1164,27 @@ app.delete("/api/vehicle-names/:id", (req, res) => {
 
 app.get("/api/suppliers", (req, res) => {
   const db = readDb();
-  const search = (req.query.search || "").toLowerCase().trim();
+  const search = (req.query.search || "").trim();
   const page = parseInt(req.query.page || "1");
   const limit = parseInt(req.query.limit || "10");
-  let filtered = db.suppliers || [];
+  let filtered = (db.suppliers || []).filter(s => !s.isDeleted);
   if (search) {
     filtered = filtered.filter((s) => {
-      const cityName = (db.cities?.find((c) => c.id === s.city_id)?.name || "").toLowerCase();
-      const areaName = (db.areas?.find((a) => a.id === s.area_id)?.name || "").toLowerCase();
-      const subAreaName = (db.sub_areas?.find((sa) => sa.id === s.sub_area_id)?.name || "").toLowerCase();
+      const cityName = (db.cities?.find((c) => c.id === s.city_id)?.name || "");
+      const areaName = (db.areas?.find((a) => a.id === s.area_id)?.name || "");
+      const subAreaName = (db.sub_areas?.find((sa) => sa.id === s.sub_area_id)?.name || "");
       return (
-        (s.supplier_id || "").toLowerCase().includes(search) ||
-        (s.supplier_name || "").toLowerCase().includes(search) ||
-        (s.supplier_mobile || "").includes(search) ||
-        (s.address && s.address.toLowerCase().includes(search)) ||
-        cityName.includes(search) ||
-        areaName.includes(search) ||
-        subAreaName.includes(search)
+        matchSearchQuery(s.supplier_id, search) ||
+        matchSearchQuery(s.id, search) ||
+        matchSearchQuery(s.supplier_name, search) ||
+        matchSearchQuery(s.name, search) ||
+        matchSearchQuery(s.supplier_mobile, search) ||
+        matchSearchQuery(s.mobile, search) ||
+        matchSearchQuery(s.address, search) ||
+        matchSearchQuery(s.gst_number, search) ||
+        matchSearchQuery(cityName, search) ||
+        matchSearchQuery(areaName, search) ||
+        matchSearchQuery(subAreaName, search)
       );
     });
   }
@@ -1282,15 +1316,24 @@ app.delete("/api/suppliers/:id", (req, res) => {
 });
 app.get("/api/customers", (req, res) => {
   const db = readDb();
-  const search = (req.query.search || "").toLowerCase().trim();
+  const search = (req.query.search || "").trim();
   const status = req.query.status || "";
   const type = req.query.type || "";
   const page = parseInt(req.query.page || "1");
   const limit = parseInt(req.query.limit || "10");
-  let filtered = db.customers;
+  let filtered = (db.customers || []).filter(c => !c.isDeleted);
   if (search) {
     filtered = filtered.filter(
-      (c) => c.customer_id.toLowerCase().includes(search) || c.customer_name.toLowerCase().includes(search) || c.customer_mobile.includes(search) || c.address && c.address.toLowerCase().includes(search) || c.aadhaar_number && c.aadhaar_number.includes(search) || c.pan_number && c.pan_number.toLowerCase().includes(search)
+      (c) =>
+        matchSearchQuery(c.customer_id, search) ||
+        matchSearchQuery(c.id, search) ||
+        matchSearchQuery(c.customer_name, search) ||
+        matchSearchQuery(c.name, search) ||
+        matchSearchQuery(c.customer_mobile, search) ||
+        matchSearchQuery(c.mobile, search) ||
+        matchSearchQuery(c.address, search) ||
+        matchSearchQuery(c.aadhaar_number, search) ||
+        matchSearchQuery(c.pan_number, search)
     );
   }
   const fromDate = req.query.fromDate;
@@ -1524,10 +1567,24 @@ app.get("/api/purchases", (req, res) => {
   const db = readDb();
   const purchasesList = db.purchases || [];
   let filtered = purchasesList.filter((p) => !p.isDeleted);
-  const search = typeof req.query.search === "string" ? req.query.search.toLowerCase() : "";
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
   if (search) {
     filtered = filtered.filter(
-      (p) => p.purchase_id.toLowerCase().includes(search) || p.reg_no.toLowerCase().includes(search) || p.seller_name.toLowerCase().includes(search) || p.vehicle_name_id.toLowerCase().includes(search) || p.brand_id.toLowerCase().includes(search)
+      (p) =>
+        matchSearchQuery(p.purchase_id, search) ||
+        matchSearchQuery(p.id, search) ||
+        matchSearchQuery(p.purchaseNo, search) ||
+        matchSearchQuery(p.reg_no, search) ||
+        matchSearchQuery(p.regNo, search) ||
+        matchSearchQuery(p.seller_name, search) ||
+        matchSearchQuery(p.seller_id, search) ||
+        matchSearchQuery(p.vehicle_name_id, search) ||
+        matchSearchQuery(p.vehicleName, search) ||
+        matchSearchQuery(p.brand_id, search) ||
+        matchSearchQuery(p.brand, search) ||
+        matchSearchQuery(p.model_details, search) ||
+        matchSearchQuery(p.engine_number, search) ||
+        matchSearchQuery(p.chassis_number, search)
     );
   }
   const fromDate = req.query.fromDate;
@@ -2351,6 +2408,23 @@ app.delete("/api/ledgers/:id", (req, res) => {
 app.get("/api/loans", (req, res) => {
   const db = readDb();
   let list = (db.loans || []).filter((l) => !l.isDeleted);
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+  if (search) {
+    list = list.filter(
+      (l) =>
+        matchSearchQuery(l.id, search) ||
+        matchSearchQuery(l.loan_id, search) ||
+        matchSearchQuery(l.loanNo, search) ||
+        matchSearchQuery(l.customerName, search) ||
+        matchSearchQuery(l.customerId, search) ||
+        matchSearchQuery(l.financeName, search) ||
+        matchSearchQuery(l.bankName, search) ||
+        matchSearchQuery(l.vehicleDetails, search) ||
+        matchSearchQuery(l.regNo, search) ||
+        matchSearchQuery(l.reg_no, search) ||
+        matchSearchQuery(l.mobile, search)
+    );
+  }
   const branch = req.query.branch;
   if (branch && branch !== "all") {
     const cleanB = branch.toLowerCase().replace(/branch/gi, "").trim();
@@ -2743,12 +2817,22 @@ app.get("/api/deals", (req, res) => {
   if (!db.deals) db.deals = [];
   let filtered = db.deals.filter((d) => !d.isDeleted);
 
-  const search = typeof req.query.search === "string" ? req.query.search.toLowerCase().trim() : "";
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
   if (search) {
     filtered = filtered.filter(
-      (d) => (d.id || "").toLowerCase().includes(search) || 
-             (d.customerName || "").toLowerCase().includes(search) || 
-             (d.vehicleName || "").toLowerCase().includes(search)
+      (d) =>
+        matchSearchQuery(d.id, search) ||
+        matchSearchQuery(d.deal_id, search) ||
+        matchSearchQuery(d.sale_id, search) ||
+        matchSearchQuery(d.dealNo, search) ||
+        matchSearchQuery(d.customerName, search) ||
+        matchSearchQuery(d.customer_name, search) ||
+        matchSearchQuery(d.customerId, search) ||
+        matchSearchQuery(d.vehicleName, search) ||
+        matchSearchQuery(d.vehicleDetails, search) ||
+        matchSearchQuery(d.regNo, search) ||
+        matchSearchQuery(d.reg_no, search) ||
+        matchSearchQuery(d.mobile, search)
     );
   }
 
@@ -3829,40 +3913,48 @@ app.delete("/api/staff/:id", (req, res) => {
 // Implementation of Unified Global Search API
 app.get("/api/search", (req, res) => {
   const db = readDb();
-  const q = (req.query.q || "").toLowerCase().trim();
-  const branch = req.query.branch || req.query.user_branch;
-  const cleanB = branch && branch !== "all" ? branch.toLowerCase().replace(/branch/gi, "").trim() : null;
+  const q = (req.query.q || "").trim();
+  const branch = req.query.branch;
+  const cleanB = branch && branch !== "all" && branch.trim() !== "" ? branch.toLowerCase().replace(/branch/gi, "").trim() : null;
 
   if (!q) {
     return res.json({ customers: [], purchases: [], sales: [], loans: [], suppliers: [] });
   }
 
-  // Branch filter helper
-  const matchBranch = (item, defaultB = "tiruppur") => {
+  // Branch filter helper: don't exclude records with no branch or when cleanB is not set
+  const matchBranch = (item) => {
     if (!cleanB) return true;
-    const itemBranch = (item.branch || defaultB).toLowerCase().replace(/branch/gi, "").trim();
-    return itemBranch.includes(cleanB);
+    if (!item.branch) return true;
+    const itemBranch = item.branch.toLowerCase().replace(/branch/gi, "").trim();
+    return itemBranch.includes(cleanB) || cleanB.includes(itemBranch);
   };
 
   // 1. Query Customers
   const matchedCustomers = (db.customers || []).filter(c => {
     if (c.isDeleted) return false;
-    if (!matchBranch(c, "tiruppur")) return false;
+    if (!matchBranch(c)) return false;
     return (
-      (c.customer_id || "").toLowerCase().includes(q) ||
-      (c.customer_name || "").toLowerCase().includes(q) ||
-      (c.customer_mobile || "").includes(q) ||
-      (c.address || "").toLowerCase().includes(q)
+      matchSearchQuery(c.customer_id, q) ||
+      matchSearchQuery(c.id, q) ||
+      matchSearchQuery(c.customer_name, q) ||
+      matchSearchQuery(c.name, q) ||
+      matchSearchQuery(c.customer_mobile, q) ||
+      matchSearchQuery(c.mobile, q) ||
+      matchSearchQuery(c.address, q) ||
+      matchSearchQuery(c.aadhaar_number, q) ||
+      matchSearchQuery(c.pan_number, q)
     );
-  }).slice(0, 15).map(c => {
-    const pCount = (db.purchases || []).filter(p => p.seller_id === c.customer_id && !p.isDeleted).length;
-    const sCount = (db.deals || []).filter(d => d.customerId === c.customer_id && !d.isDeleted).length;
-    const city = (db.cities || []).find(ci => ci.id === c.city_id)?.name || "N/A";
+  }).slice(0, 25).map(c => {
+    const pCount = (db.purchases || []).filter(p => (p.seller_id === c.customer_id || p.seller_id === c.id) && !p.isDeleted).length;
+    const sCount = (db.deals || []).filter(d => (d.customerId === c.customer_id || d.customerId === c.id) && !d.isDeleted).length;
+    const city = (db.cities || []).find(ci => ci.id === c.city_id)?.name || c.city || "N/A";
     return {
       ...c,
-      id: c.customer_id,
-      name: c.customer_name,
-      mobile: c.customer_mobile,
+      id: c.customer_id || c.id,
+      customer_id: c.customer_id || c.id,
+      name: c.customer_name || c.name,
+      customer_name: c.customer_name || c.name,
+      mobile: c.customer_mobile || c.mobile,
       city,
       purchase_count: pCount,
       sales_count: sCount
@@ -3872,82 +3964,115 @@ app.get("/api/search", (req, res) => {
   // 2. Query Purchases (Vehicles)
   const matchedPurchases = (db.purchases || []).filter(p => {
     if (p.isDeleted) return false;
-    if (!matchBranch(p, "tiruppur")) return false;
+    if (!matchBranch(p)) return false;
     return (
-      (p.purchase_id || "").toLowerCase().includes(q) ||
-      (p.reg_no || "").toLowerCase().includes(q) ||
-      (p.vehicle_name_id || "").toLowerCase().includes(q) ||
-      (p.brand_id || "").toLowerCase().includes(q) ||
-      (p.seller_name || "").toLowerCase().includes(q)
+      matchSearchQuery(p.purchase_id, q) ||
+      matchSearchQuery(p.id, q) ||
+      matchSearchQuery(p.purchaseNo, q) ||
+      matchSearchQuery(p.reg_no, q) ||
+      matchSearchQuery(p.regNo, q) ||
+      matchSearchQuery(p.vehicle_name_id, q) ||
+      matchSearchQuery(p.vehicleName, q) ||
+      matchSearchQuery(p.model_details, q) ||
+      matchSearchQuery(p.brand_id, q) ||
+      matchSearchQuery(p.brand, q) ||
+      matchSearchQuery(p.seller_name, q) ||
+      matchSearchQuery(p.seller_id, q) ||
+      matchSearchQuery(p.engine_number, q) ||
+      matchSearchQuery(p.chassis_number, q)
     );
-  }).slice(0, 15).map(p => {
+  }).slice(0, 25).map(p => {
+    const brandName = p.brand_id || p.brand || "";
+    const modelName = p.vehicle_name_id || p.vehicleName || "";
     return {
       ...p,
-      id: p.purchase_id,
-      vehicleDetails: `${p.brand_id} ${p.vehicle_name_id}`,
-      amount: p.purchase_price,
-      supplier: p.seller_name,
-      status: p.status
+      id: p.purchase_id || p.id,
+      purchase_id: p.purchase_id || p.id,
+      vehicleDetails: `${brandName} ${modelName}`.trim() || p.model_details || "Vehicle",
+      amount: p.purchase_price || p.purchasePrice || 0,
+      supplier: p.seller_name || "N/A",
+      status: p.status || "Available"
     };
   });
 
   // 3. Query Sales (Deals)
   const matchedSales = (db.deals || []).filter(d => {
     if (d.isDeleted) return false;
-    if (!matchBranch(d, "tiruppur")) return false;
+    if (!matchBranch(d)) return false;
     return (
-      (d.id || "").toLowerCase().includes(q) ||
-      (d.customerName || "").toLowerCase().includes(q) ||
-      (d.vehicleName || "").toLowerCase().includes(q)
+      matchSearchQuery(d.id, q) ||
+      matchSearchQuery(d.deal_id, q) ||
+      matchSearchQuery(d.sale_id, q) ||
+      matchSearchQuery(d.dealNo, q) ||
+      matchSearchQuery(d.customerName, q) ||
+      matchSearchQuery(d.customer_name, q) ||
+      matchSearchQuery(d.customerId, q) ||
+      matchSearchQuery(d.vehicleName, q) ||
+      matchSearchQuery(d.vehicleDetails, q) ||
+      matchSearchQuery(d.regNo, q) ||
+      matchSearchQuery(d.reg_no, q) ||
+      matchSearchQuery(d.mobile, q)
     );
-  }).slice(0, 15).map(d => {
+  }).slice(0, 25).map(d => {
     return {
       ...d,
-      id: d.id,
-      customer: d.customerName,
-      vehicle: d.vehicleName,
-      amount: d.totalPrice
+      id: d.id || d.deal_id,
+      customer: d.customerName || d.customer_name || "N/A",
+      vehicle: d.vehicleName || d.vehicleDetails || "N/A",
+      amount: d.totalPrice || d.sellingPrice || 0
     };
   });
 
   // 4. Query Loans
   const matchedLoans = (db.loans || []).filter(l => {
     if (l.isDeleted) return false;
-    if (!matchBranch(l, "tiruppur")) return false;
+    if (!matchBranch(l)) return false;
     return (
-      (l.id || "").toLowerCase().includes(q) ||
-      (l.customerName || "").toLowerCase().includes(q) ||
-      (l.financeName || "").toLowerCase().includes(q) ||
-      (l.vehicleDetails || "").toLowerCase().includes(q) ||
-      (l.regNo || "").toLowerCase().includes(q)
+      matchSearchQuery(l.id, q) ||
+      matchSearchQuery(l.loan_id, q) ||
+      matchSearchQuery(l.loanNo, q) ||
+      matchSearchQuery(l.customerName, q) ||
+      matchSearchQuery(l.customerId, q) ||
+      matchSearchQuery(l.financeName, q) ||
+      matchSearchQuery(l.bankName, q) ||
+      matchSearchQuery(l.vehicleDetails, q) ||
+      matchSearchQuery(l.regNo, q) ||
+      matchSearchQuery(l.reg_no, q) ||
+      matchSearchQuery(l.mobile, q)
     );
-  }).slice(0, 15).map(l => {
+  }).slice(0, 25).map(l => {
     return {
       ...l,
-      financeName: l.financeName || "Direct",
-      loanAmount: l.takenAmount,
-      balanceAmount: l.dueAmount
+      id: l.id || l.loan_id,
+      financeName: l.financeName || l.bankName || "Direct",
+      loanAmount: l.takenAmount || l.loanAmount || 0,
+      balanceAmount: l.dueAmount || l.balanceAmount || 0
     };
   });
 
   // 5. Query Suppliers
   const matchedSuppliers = (db.suppliers || []).filter(s => {
     if (s.isDeleted) return false;
-    if (!matchBranch(s, "salem")) return false;
+    if (!matchBranch(s)) return false;
     return (
-      (s.supplier_id || "").toLowerCase().includes(q) ||
-      (s.supplier_name || "").toLowerCase().includes(q) ||
-      (s.supplier_mobile || "").includes(q) ||
-      (s.address || "").toLowerCase().includes(q)
+      matchSearchQuery(s.supplier_id, q) ||
+      matchSearchQuery(s.id, q) ||
+      matchSearchQuery(s.supplier_name, q) ||
+      matchSearchQuery(s.name, q) ||
+      matchSearchQuery(s.supplier_mobile, q) ||
+      matchSearchQuery(s.mobile, q) ||
+      matchSearchQuery(s.address, q) ||
+      matchSearchQuery(s.gst_number, q)
     );
-  }).slice(0, 15).map(s => {
-    const vCount = (db.purchases || []).filter(p => p.seller_id === s.supplier_id && !p.isDeleted).length;
-    const city = (db.cities || []).find(ci => ci.id === s.city_id)?.name || "N/A";
+  }).slice(0, 25).map(s => {
+    const vCount = (db.purchases || []).filter(p => (p.seller_id === s.supplier_id || p.seller_id === s.id) && !p.isDeleted).length;
+    const city = (db.cities || []).find(ci => ci.id === s.city_id)?.name || s.city || "N/A";
     return {
       ...s,
-      id: s.supplier_id,
-      name: s.supplier_name,
-      mobile: s.supplier_mobile,
+      id: s.supplier_id || s.id,
+      supplier_id: s.supplier_id || s.id,
+      name: s.supplier_name || s.name,
+      mobile: s.supplier_mobile || s.mobile,
       city,
       vehicle_count: vCount
     };

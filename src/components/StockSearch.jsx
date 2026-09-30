@@ -86,13 +86,27 @@ export default function StockSearch({
         if (bName.toLowerCase() !== brandFilter.toLowerCase()) return false;
       }
 
-      // 3. Model Query search
+      // 3. Model / ID / Reg No Query search
       if (modelQuery.trim()) {
-        const query = modelQuery.toLowerCase();
-        const mName = (v.name || "").toLowerCase();
-        const mModel = (v.model || "").toLowerCase();
-        const mReg = (v.regNo || "").toLowerCase();
-        if (!mName.includes(query) && !mModel.includes(query) && !mReg.includes(query)) return false;
+        const query = modelQuery.toLowerCase().trim();
+        const cleanQ = query.replace(/[^a-z0-9]/gi, "");
+        const mName = (v.name || v.vehicle_name_id || "").toLowerCase();
+        const mModel = (v.model || v.model_details || "").toLowerCase();
+        const mReg = (v.regNo || v.reg_no || "").toLowerCase();
+        const cleanReg = mReg.replace(/[^a-z0-9]/gi, "");
+        const mId = (v.purchase_id || v.id || v.purchaseNo || "").toLowerCase();
+        const cleanId = mId.replace(/[^a-z0-9]/gi, "");
+        const mBrand = (v.brand || v.brand_id || "").toLowerCase();
+
+        const matches = 
+          mName.includes(query) || 
+          mModel.includes(query) || 
+          mReg.includes(query) || 
+          mId.includes(query) ||
+          mBrand.includes(query) ||
+          (cleanQ && (cleanId.includes(cleanQ) || cleanReg.includes(cleanQ) || cleanQ.includes(cleanId)));
+
+        if (!matches) return false;
       }
 
       // 4. Price & Range Checks

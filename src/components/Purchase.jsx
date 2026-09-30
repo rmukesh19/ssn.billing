@@ -118,8 +118,16 @@ export default function PurchasesListAndForm({
   const [newCustomerAddress, setNewCustomerAddress] = useState("");
 
   useEffect(() => {
-    if (initialSearch !== undefined) {
+    if (initialSearch !== undefined && initialSearch !== "") {
       setSearchQuery(initialSearch);
+      setTypeFilter("all");
+      setStatusFilter("all");
+      setFromDate("");
+      setToDate("");
+      setLocalFrom("");
+      setLocalTo("");
+      setSelectedPreset("all");
+      setPage(1);
     }
   }, [initialSearch]);
 

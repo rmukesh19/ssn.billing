@@ -1625,6 +1625,7 @@ export default function App() {
             setVehicles((prev) => prev.map((v) => v.id === updatedVehicle.id ? updatedVehicle : v));
           }}
           initialPurchase={navigationState.loanPurchase}
+          initialSearch={navigationState.search}
           onNavigate={handleNavigate}
           currentUser={currentUser}
           businessProfile={businessProfile}
@@ -1733,6 +1734,7 @@ export default function App() {
           onUpdateCustomers={setCustomers}
           initialTab={navigationState.mastersTab}
           initialSubTab={navigationState.mastersSubTab}
+          initialSearch={navigationState.search}
           currentUser={currentUser}
           isSoftwareOwner={isSoftwareOwner}
         />;
