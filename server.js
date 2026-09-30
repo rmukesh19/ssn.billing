@@ -253,7 +253,9 @@ app.use((req, res, next) => {
     path.startsWith("/api/cities") || 
     path.startsWith("/api/areas") || 
     path.startsWith("/api/subareas") || 
-    path.startsWith("/api/branches")
+    path.startsWith("/api/branches") ||
+    path.startsWith("/api/brands") ||
+    path.startsWith("/api/vehicle-names")
   ) {
     requestModule = "masters";
   } else if (path.startsWith("/api/reports") || path.startsWith("/api/login-reports")) {
@@ -979,6 +981,157 @@ app.delete("/api/subareas/:id", (req, res) => {
   writeDb(db);
   res.json({ message: "Sub Area deleted successfully" });
 });
+
+const DEFAULT_INITIAL_BRANDS = [
+  { id: "b1", name: "Maruti Suzuki", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b2", name: "Hyundai", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b3", name: "Tata Motors", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b4", name: "TVS", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b5", name: "Honda", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b6", name: "Hero", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b7", name: "Bajaj", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b8", name: "Ather", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b9", name: "Piaggio", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b10", name: "Mahindra", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b11", name: "Toyota", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b12", name: "MG", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b13", name: "Ashok Leyland", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "b14", name: "Ola Electric", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() }
+];
+
+const DEFAULT_INITIAL_VEHICLE_NAMES = [
+  { id: "vn1", brandId: "b1", name: "Swift", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn2", brandId: "b1", name: "Baleno", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn3", brandId: "b2", name: "Creta", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn4", brandId: "b4", name: "Radeon", vehicleType: "Two Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn5", brandId: "b5", name: "Shine 125", vehicleType: "Two Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn6", brandId: "b6", name: "Splendor Plus", vehicleType: "Two Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn7", brandId: "b7", name: "Pulsar 150", vehicleType: "Two Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn8", brandId: "b8", name: "450X", vehicleType: "Two Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn9", brandId: "b7", name: "RE Compact", vehicleType: "Three Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn10", brandId: "b9", name: "Ape Xtra LDX", vehicleType: "Three Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn11", brandId: "b10", name: "Treo Zor", vehicleType: "Three Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn12", brandId: "b3", name: "Nexon", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn13", brandId: "b11", name: "Fortuner", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn14", brandId: "b12", name: "Hector", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn15", brandId: "b13", name: "Dost+", vehicleType: "Commercial", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn16", brandId: "b3", name: "Ace Gold", vehicleType: "Commercial", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn17", brandId: "b10", name: "Bolero Pickup", vehicleType: "Commercial", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn18", brandId: "b14", name: "S1 Pro", vehicleType: "Two Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn19", brandId: "b3", name: "Nexon EV", vehicleType: "Four Wheeler", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() },
+  { id: "vn20", brandId: "b10", name: "Treo Plus", vehicleType: "Commercial", isDeleted: false, createdBy: "Admin", createdAt: new Date().toISOString() }
+];
+
+app.get("/api/brands", (req, res) => {
+  const db = readDb();
+  if (!db.brands || db.brands.length === 0) {
+    db.brands = [...DEFAULT_INITIAL_BRANDS];
+    writeDb(db);
+  }
+  res.json(db.brands.filter(b => !b.isDeleted));
+});
+
+app.post("/api/brands", (req, res) => {
+  const db = readDb();
+  const { name } = req.body;
+  if (!name || !name.trim()) return res.status(400).json({ error: "Brand name is required" });
+  if (!db.brands) db.brands = [...DEFAULT_INITIAL_BRANDS];
+  const newBrand = {
+    id: req.body.id || "b_" + Date.now().toString(36),
+    name: name.trim(),
+    isDeleted: false,
+    createdBy: req.body.createdBy || "Admin",
+    createdAt: new Date().toISOString()
+  };
+  db.brands.push(newBrand);
+  writeDb(db);
+  res.status(201).json(newBrand);
+});
+
+app.put("/api/brands/:id", (req, res) => {
+  const db = readDb();
+  if (!db.brands) db.brands = [...DEFAULT_INITIAL_BRANDS];
+  const index = db.brands.findIndex(b => b.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: "Brand not found" });
+  db.brands[index] = {
+    ...db.brands[index],
+    ...req.body,
+    name: req.body.name ? req.body.name.trim() : db.brands[index].name
+  };
+  writeDb(db);
+  res.json(db.brands[index]);
+});
+
+app.delete("/api/brands/:id", (req, res) => {
+  const db = readDb();
+  if (!db.brands) db.brands = [...DEFAULT_INITIAL_BRANDS];
+  const index = db.brands.findIndex(b => b.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: "Brand not found" });
+  db.brands[index].isDeleted = true;
+  writeDb(db);
+  res.json({ message: "Brand deleted successfully" });
+});
+
+app.get("/api/vehicle-names", (req, res) => {
+  const { brandId, vehicleType } = req.query;
+  const db = readDb();
+  if (!db.vehicle_names || db.vehicle_names.length === 0) {
+    db.vehicle_names = [...DEFAULT_INITIAL_VEHICLE_NAMES];
+    writeDb(db);
+  }
+  let list = db.vehicle_names.filter(vn => !vn.isDeleted);
+  if (brandId) {
+    list = list.filter(vn => vn.brandId === brandId);
+  }
+  if (vehicleType) {
+    list = list.filter(vn => vn.vehicleType === vehicleType);
+  }
+  res.json(list);
+});
+
+app.post("/api/vehicle-names", (req, res) => {
+  const db = readDb();
+  const { name, brandId, vehicleType } = req.body;
+  if (!name || !name.trim()) return res.status(400).json({ error: "Model name is required" });
+  if (!db.vehicle_names) db.vehicle_names = [...DEFAULT_INITIAL_VEHICLE_NAMES];
+  const newVn = {
+    id: req.body.id || "vn_" + Date.now().toString(36),
+    brandId: brandId || "",
+    name: name.trim(),
+    vehicleType: vehicleType || "Four Wheeler",
+    isDeleted: false,
+    createdBy: req.body.createdBy || "Admin",
+    createdAt: new Date().toISOString()
+  };
+  db.vehicle_names.push(newVn);
+  writeDb(db);
+  res.status(201).json(newVn);
+});
+
+app.put("/api/vehicle-names/:id", (req, res) => {
+  const db = readDb();
+  if (!db.vehicle_names) db.vehicle_names = [...DEFAULT_INITIAL_VEHICLE_NAMES];
+  const index = db.vehicle_names.findIndex(vn => vn.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: "Vehicle model not found" });
+  db.vehicle_names[index] = {
+    ...db.vehicle_names[index],
+    ...req.body,
+    name: req.body.name ? req.body.name.trim() : db.vehicle_names[index].name
+  };
+  writeDb(db);
+  res.json(db.vehicle_names[index]);
+});
+
+app.delete("/api/vehicle-names/:id", (req, res) => {
+  const db = readDb();
+  if (!db.vehicle_names) db.vehicle_names = [...DEFAULT_INITIAL_VEHICLE_NAMES];
+  const index = db.vehicle_names.findIndex(vn => vn.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: "Vehicle model not found" });
+  db.vehicle_names[index].isDeleted = true;
+  writeDb(db);
+  res.json({ message: "Vehicle model deleted successfully" });
+});
+
 app.get("/api/suppliers", (req, res) => {
   const db = readDb();
   const search = (req.query.search || "").toLowerCase().trim();
@@ -1206,25 +1359,24 @@ app.get("/api/customers/export", (req, res) => {
   res.json(customerData);
 });
 app.post("/api/customers", (req, res) => {
-  const {
-    customer_type,
-    customer_name,
-    customer_mobile,
-    source,
-    aadhaar_number,
-    pan_number,
-    city_id,
-    area_id,
-    sub_area_id,
-    address,
-    customer_photo,
-    aadhaar_photo,
-    pan_photo,
-    customer_status,
-    preferred_vehicle,
-    remarks_notes
-  } = req.body;
-  if (!customer_type || !["Buy", "Sell"].includes(customer_type)) {
+  const customer_type = req.body.customer_type || req.body.type || req.body.requirement || "Buy";
+  const customer_name = req.body.customer_name || req.body.name || "";
+  const customer_mobile = (req.body.customer_mobile || req.body.mobile || "").toString().trim();
+  const source = req.body.source || "Walk In";
+  const aadhaar_number = req.body.aadhaar_number || req.body.aadhaar || "";
+  const pan_number = req.body.pan_number || req.body.pan || "";
+  const city_id = req.body.city_id || req.body.cityId || req.body.city || "";
+  const area_id = req.body.area_id || req.body.areaId || req.body.area || "";
+  const sub_area_id = req.body.sub_area_id || req.body.subAreaId || req.body.subArea || "";
+  const address = req.body.address || "";
+  const customer_photo = req.body.customer_photo || req.body.photo || "";
+  const aadhaar_photo = req.body.aadhaar_photo || "";
+  const pan_photo = req.body.pan_photo || "";
+  const customer_status = req.body.customer_status || req.body.status || req.body.leadStatus || "New Lead";
+  const preferred_vehicle = req.body.preferred_vehicle || req.body.preferredVehicle || "";
+  const remarks_notes = req.body.remarks_notes || req.body.remarks || req.body.notes || "";
+
+  if (!["Buy", "Sell"].includes(customer_type)) {
     return res.status(400).json({ error: "Customer Type must be Buy or Sell" });
   }
   if (!customer_name || customer_name.trim() === "") {
@@ -1233,25 +1385,22 @@ app.post("/api/customers", (req, res) => {
   if (!customer_mobile || !/^\d{10}$/.test(customer_mobile)) {
     return res.status(400).json({ error: "Customer Mobile must be exactly 10 digits" });
   }
-  if (!source || !["Walk In", "Referral", "Online"].includes(source)) {
-    return res.status(400).json({ error: "Source must be: Walk In, Referral, or Online" });
-  }
   if (aadhaar_number && !/^\d{12}$/.test(aadhaar_number)) {
     return res.status(400).json({ error: "Aadhaar Number must be exactly 12 digits" });
   }
   if (pan_number && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan_number.toUpperCase())) {
     return res.status(400).json({ error: "PAN Number must match valid format (5 alpha, 4 numeric, 1 alpha)" });
   }
-  if (!customer_status || !["New Lead", "Follow Up", "Converted", "Closed"].includes(customer_status)) {
-    return res.status(400).json({ error: "Invalid Customer Status!" });
-  }
   const db = readDb();
   const customer_id = getNextCustomerId();
   const newCustomer = {
     customer_id,
+    id: customer_id,
     customer_type,
     customer_name: customer_name.trim(),
+    name: customer_name.trim(),
     customer_mobile: customer_mobile.trim(),
+    mobile: customer_mobile.trim(),
     source,
     aadhaar_number: aadhaar_number ? aadhaar_number.trim() : "",
     pan_number: pan_number ? pan_number.trim().toUpperCase() : "",
@@ -1269,31 +1418,39 @@ app.post("/api/customers", (req, res) => {
     updated_at: (/* @__PURE__ */ new Date()).toISOString(),
     branch: req.body.branch || req.headers["x-user-branch"] || "Coimbatore"
   };
+  if (!db.customers) db.customers = [];
   db.customers.unshift(newCustomer);
   writeDb(db);
   res.status(201).json(newCustomer);
 });
 app.put("/api/customers/:id", (req, res) => {
-  const {
-    customer_type,
-    customer_name,
-    customer_mobile,
-    source,
-    aadhaar_number,
-    pan_number,
-    city_id,
-    area_id,
-    sub_area_id,
-    address,
-    customer_photo,
-    aadhaar_photo,
-    pan_photo,
-    customer_status,
-    preferred_vehicle,
-    remarks_notes
-  } = req.body;
   const customer_id = req.params.id;
-  if (!customer_type || !["Buy", "Sell"].includes(customer_type)) {
+  const db = readDb();
+  if (!db.customers) db.customers = [];
+  const index = db.customers.findIndex((c) => c.customer_id === customer_id || c.id === customer_id);
+  if (index === -1) {
+    return res.status(404).json({ error: "Customer not found" });
+  }
+  const existing = db.customers[index];
+
+  const customer_type = req.body.customer_type || req.body.type || req.body.requirement || existing.customer_type || "Buy";
+  const customer_name = req.body.customer_name || req.body.name || existing.customer_name || existing.name || "";
+  const customer_mobile = (req.body.customer_mobile || req.body.mobile || existing.customer_mobile || existing.mobile || "").toString().trim();
+  const source = req.body.source || existing.source || "Walk In";
+  const aadhaar_number = req.body.aadhaar_number !== undefined ? req.body.aadhaar_number : (existing.aadhaar_number || "");
+  const pan_number = req.body.pan_number !== undefined ? req.body.pan_number : (existing.pan_number || "");
+  const city_id = req.body.city_id || req.body.cityId || req.body.city || existing.city_id || "";
+  const area_id = req.body.area_id || req.body.areaId || req.body.area || existing.area_id || "";
+  const sub_area_id = req.body.sub_area_id || req.body.subAreaId || req.body.subArea || existing.sub_area_id || "";
+  const address = req.body.address !== undefined ? req.body.address : (existing.address || "");
+  const customer_photo = req.body.customer_photo !== undefined ? req.body.customer_photo : (existing.customer_photo || "");
+  const aadhaar_photo = req.body.aadhaar_photo !== undefined ? req.body.aadhaar_photo : (existing.aadhaar_photo || "");
+  const pan_photo = req.body.pan_photo !== undefined ? req.body.pan_photo : (existing.pan_photo || "");
+  const customer_status = req.body.customer_status || req.body.status || req.body.leadStatus || existing.customer_status || "New Lead";
+  const preferred_vehicle = req.body.preferred_vehicle !== undefined ? req.body.preferred_vehicle : (existing.preferred_vehicle || "");
+  const remarks_notes = req.body.remarks_notes !== undefined ? req.body.remarks_notes : (existing.remarks_notes || "");
+
+  if (!["Buy", "Sell"].includes(customer_type)) {
     return res.status(400).json({ error: "Customer Type must be Buy or Sell" });
   }
   if (!customer_name || customer_name.trim() === "") {
@@ -1302,28 +1459,19 @@ app.put("/api/customers/:id", (req, res) => {
   if (!customer_mobile || !/^\d{10}$/.test(customer_mobile)) {
     return res.status(400).json({ error: "Customer Mobile must be exactly 10 digits" });
   }
-  if (!source || !["Walk In", "Referral", "Online"].includes(source)) {
-    return res.status(400).json({ error: "Source must be: Walk In, Referral, or Online" });
-  }
   if (aadhaar_number && !/^\d{12}$/.test(aadhaar_number)) {
     return res.status(400).json({ error: "Aadhaar Number must be exactly 12 digits" });
   }
   if (pan_number && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan_number.toUpperCase())) {
     return res.status(400).json({ error: "PAN Number must match valid format (e.g. ABCDE1234F)" });
   }
-  if (!customer_status || !["New Lead", "Follow Up", "Converted", "Closed"].includes(customer_status)) {
-    return res.status(400).json({ error: "Invalid Customer Status!" });
-  }
-  const db = readDb();
-  const index = db.customers.findIndex((c) => c.customer_id === customer_id);
-  if (index === -1) {
-    return res.status(404).json({ error: "Customer not found" });
-  }
   const updatedCustomer = {
-    ...db.customers[index],
+    ...existing,
     customer_type,
     customer_name: customer_name.trim(),
+    name: customer_name.trim(),
     customer_mobile: customer_mobile.trim(),
+    mobile: customer_mobile.trim(),
     source,
     aadhaar_number: aadhaar_number ? aadhaar_number.trim() : "",
     pan_number: pan_number ? pan_number.trim().toUpperCase() : "",
@@ -1412,6 +1560,7 @@ app.get("/api/purchases", (req, res) => {
   const totalPages = Math.ceil(totalCount / limit);
   res.json({
     data: paginatedPurchases,
+    allFiltered: filtered,
     pagination: {
       totalCount,
       totalPages,
@@ -1454,6 +1603,7 @@ app.post("/api/purchases", (req, res) => {
     owner_details,
     engine_number,
     chassis_number,
+    rc_available,
     challan_pending,
     noc_available,
     insurance_active,
@@ -1500,7 +1650,7 @@ app.post("/api/purchases", (req, res) => {
   if (!purchase_type || !seller_id || !brand_id || !vehicle_name_id || !reg_no) {
     return res.status(400).json({ error: "Required fields missing: type, seller, brand, vehicle name, registration" });
   }
-  const purchaseId = getNextPurchaseId();
+  const purchaseId = req.body.purchase_id || req.body.id || getNextPurchaseId();
   const pPrice = Number(purchase_price) || 0;
   const aPrice = Number(advance_price) || 0;
   const balance = pPrice - aPrice;
@@ -1527,6 +1677,7 @@ app.post("/api/purchases", (req, res) => {
     owner_details: owner_details || "1st Owner",
     engine_number: engine_number || "",
     chassis_number: chassis_number || "",
+    rc_available: rc_available || "Yes",
     challan_pending: challan_pending || "No",
     noc_available: noc_available || "No",
     insurance_active: insurance_active || "No",
@@ -1639,6 +1790,7 @@ app.put("/api/purchases/:id", (req, res) => {
     owner_details,
     engine_number,
     chassis_number,
+    rc_available,
     challan_pending,
     noc_available,
     insurance_active,
@@ -1708,6 +1860,7 @@ app.put("/api/purchases/:id", (req, res) => {
     owner_details: owner_details || existing.owner_details,
     engine_number: engine_number !== void 0 ? engine_number : existing.engine_number,
     chassis_number: chassis_number !== void 0 ? chassis_number : existing.chassis_number,
+    rc_available: rc_available !== void 0 ? rc_available : (existing.rc_available || "Yes"),
     challan_pending: challan_pending || existing.challan_pending,
     noc_available: noc_available || existing.noc_available,
     insurance_active: insurance_active || existing.insurance_active,
@@ -2581,6 +2734,10 @@ app.post("/api/loans/:id/receipts", (req, res) => {
 });
 
 // Deals/Sales Endpoints
+app.get("/api/deals/nextId", (req, res) => {
+  res.json({ nextId: getNextDealId() });
+});
+
 app.get("/api/deals", (req, res) => {
   const db = readDb();
   if (!db.deals) db.deals = [];

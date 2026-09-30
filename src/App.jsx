@@ -383,23 +383,27 @@ export default function App() {
   const [ledgers, setLedgers] = useState([]);
   const [voucherEntries, setVoucherEntries] = useState([]);
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    const saved = localStorage.getItem("isLoggedIn");
-    const expiry = localStorage.getItem("sessionExpiry");
-    if (saved === "true" && expiry && Date.now() < Number(expiry)) {
-      localStorage.setItem("sessionExpiry", (Date.now() + 2 * 60 * 60 * 1000).toString());
-      return true;
+    try {
+      const saved = localStorage.getItem("isLoggedIn");
+      const expiry = localStorage.getItem("sessionExpiry");
+      if (saved === "true" && expiry && Date.now() < Number(expiry)) {
+        localStorage.setItem("sessionExpiry", (Date.now() + 2 * 60 * 60 * 1000).toString());
+        return true;
+      }
+    } catch (e) {
+      console.warn("localStorage isLoggedIn access error:", e);
     }
     return false;
   });
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem("currentUser");
-    const expiry = localStorage.getItem("sessionExpiry");
-    if (saved && expiry && Date.now() < Number(expiry)) {
-      try {
+    try {
+      const saved = localStorage.getItem("currentUser");
+      const expiry = localStorage.getItem("sessionExpiry");
+      if (saved && expiry && Date.now() < Number(expiry)) {
         return JSON.parse(saved);
-      } catch (err) {
-        return null;
       }
+    } catch (err) {
+      console.warn("localStorage currentUser access error:", err);
     }
     return null;
   });
@@ -677,7 +681,23 @@ export default function App() {
         console.warn("[Sync Sub-areas Failed]", err);
       }
       try {
-        const dataSuppliers = await safeFetch("/api/suppliers?limit=100");
+        const dataBrands = await safeFetch("/api/brands");
+        if (Array.isArray(dataBrands) && dataBrands.length > 0) {
+          setBrands(dataBrands);
+        }
+      } catch (err) {
+        console.warn("[Sync Brands Failed]", err);
+      }
+      try {
+        const dataVehicleNames = await safeFetch("/api/vehicle-names");
+        if (Array.isArray(dataVehicleNames) && dataVehicleNames.length > 0) {
+          setVehicleNames(dataVehicleNames);
+        }
+      } catch (err) {
+        console.warn("[Sync Vehicle Names Failed]", err);
+      }
+      try {
+        const dataSuppliers = await safeFetch("/api/suppliers?limit=10000");
         if (dataSuppliers?.data) {
           setSuppliers(dataSuppliers.data.map((item) => ({
             id: item.supplier_id,
@@ -695,7 +715,7 @@ export default function App() {
         console.warn("[Sync Suppliers Failed]", err);
       }
       try {
-        const dataCustomers = await safeFetch("/api/customers?limit=100");
+        const dataCustomers = await safeFetch("/api/customers?limit=10000");
         if (dataCustomers?.data) {
           setCustomers(dataCustomers.data.map((item) => ({
             id: item.customer_id,
@@ -780,6 +800,7 @@ export default function App() {
             tyreStatus: item.tyre_status || "Good",
             insurance: { hasInsurance: item.insurance_active === "Yes" },
             rcType: item.rc_type || "Card",
+            rc_available: item.rc_available || "Yes",
             noc: { hasNoc: item.noc_available === "Yes" },
             totalExpenses: (Number(item.fuel_expense) || 0) + (Number(item.repair_expense) || 0) + (Number(item.service_expense) || 0) + (Number(item.insurance_expense) || 0) + (Number(item.rto_expense) || 0) + (Number(item.other_expense) || 0),
             consultancyFees: Number(item.consultancy_fees) || 0,
@@ -1578,6 +1599,7 @@ export default function App() {
           currentUser={currentUser}
           businessProfile={businessProfile}
           initialSearch={navigationState.search}
+          brands={brands}
           onRefreshData={loadSyncData}
         />;
       case "payments":

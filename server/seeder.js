@@ -224,6 +224,7 @@ export function seedDatabase(db, force = false) {
       owner_details: getRandomItem(OWNER_TYPES),
       engine_number: `ENG${getRandomInt(100000, 999999)}`,
       chassis_number: `CHA${getRandomInt(100000, 999999)}`,
+      rc_available: getRandomItem(["Yes", "Yes", "Yes", "No"]),
       challan_pending: getRandomItem(["No", "No", "No", "Yes"]),
       noc_available: getRandomItem(["Yes", "Yes", "No"]),
       insurance_active: getRandomItem(["Yes", "Yes", "No"]),
