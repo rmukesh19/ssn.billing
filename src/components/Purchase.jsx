@@ -1650,6 +1650,9 @@ export default function PurchasesListAndForm({
                       const totalCost = purchasePrice + totalExpenses + consultancyFees;
                       const expectedSellingPrice = Number(p.expected_selling_price) || 0;
                       const potentialProfit = expectedSellingPrice > 0 ? (expectedSellingPrice - totalCost) : 0;
+                      const isChallanPending = p.challan_pending === "Yes" || p.challan?.hasChallan === true;
+                      const challanAmt = Number(p.challan_amount || p.challan?.amount) || 0;
+
                       return (
                         <div className="mt-4 pt-3 border-t border-slate-100/80 grid grid-cols-2 gap-x-4 gap-y-2.5">
                           <div>
@@ -1661,8 +1664,21 @@ export default function PurchasesListAndForm({
                             <p className="text-xs font-bold text-slate-800">₹{(Number(totalExpenses) || 0).toLocaleString("en-IN")}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Consultancy Fees</p>
-                            <p className="text-xs font-bold text-slate-800">₹{(Number(consultancyFees) || 0).toLocaleString("en-IN")}</p>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Challan Details</p>
+                            <div className="flex items-center gap-1 mt-0.5">
+                              <span className={cn(
+                                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-tight",
+                                isChallanPending ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              )}>
+                                <span className={cn(
+                                  "w-1.5 h-1.5 rounded-full",
+                                  isChallanPending ? "bg-rose-500" : "bg-emerald-500"
+                                )} />
+                                {isChallanPending
+                                  ? `Pending${challanAmt > 0 ? ` (₹${challanAmt.toLocaleString("en-IN")})` : ""}`
+                                  : "No Challan"}
+                              </span>
+                            </div>
                           </div>
                           <div className="text-right">
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Total Cost</p>
@@ -1995,7 +2011,7 @@ export default function PurchasesListAndForm({
                             "w-2.5 h-2.5 rounded-full",
                             selectedPurchase.challan_pending === "Yes" ? "bg-rose-500" : "bg-emerald-500"
                           )} />
-                          <span className="font-semibold text-slate-600">Challan Pending: <b className="text-slate-800">{selectedPurchase.challan_pending}</b></span>
+                          <span className="font-semibold text-slate-600">Challan Pending: <b className="text-slate-800">{selectedPurchase.challan_pending || "No"}{selectedPurchase.challan_pending === "Yes" && Number(selectedPurchase.challan_amount) > 0 ? ` (₹${Number(selectedPurchase.challan_amount).toLocaleString("en-IN")})` : ""}</b></span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className={cn(
