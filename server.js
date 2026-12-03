@@ -244,7 +244,7 @@ app.use((req, res, next) => {
   const authHeader = req.headers.authorization || req.headers.Authorization;
   if (authHeader && authHeader.startsWith("Bearer ")) {
     try {
-      const token = authHeader.split(" ")[1];
+      const token = (authHeader.split(" ")[1] || "").replace(/,+$/, "").trim();
       const decoded = jwt.verify(token, JWT_SECRET);
       if (decoded) {
         if (!userId && decoded.id) userId = decoded.id;
@@ -3638,7 +3638,7 @@ app.get("/api/auth/verify", (req, res) => {
     return res.status(401).json({ valid: false, error: "No session token provided" });
   }
 
-  const token = authHeader.split(" ")[1];
+  const token = (authHeader.split(" ")[1] || "").replace(/,+$/, "").trim();
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
     if (!decoded || !decoded.id) {

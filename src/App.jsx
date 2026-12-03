@@ -94,10 +94,15 @@ try {
               options.headers.push([key, customHeaders[key]]);
             });
           } else {
-            options.headers = {
-              ...options.headers,
-              ...customHeaders
-            };
+            const mergedHeaders = { ...options.headers };
+            Object.keys(customHeaders).forEach((key) => {
+              const existingKey = Object.keys(mergedHeaders).find((k) => k.toLowerCase() === key.toLowerCase());
+              if (existingKey && existingKey !== key) {
+                delete mergedHeaders[existingKey];
+              }
+              mergedHeaders[key] = customHeaders[key];
+            });
+            options.headers = mergedHeaders;
           }
         } else {
           options.headers = customHeaders;
