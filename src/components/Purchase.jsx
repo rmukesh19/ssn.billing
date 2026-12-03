@@ -216,6 +216,7 @@ export default function PurchasesListAndForm({
   };
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("purchase_asc");
   const [page, setPage] = useState(1);
   const [limit] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
@@ -322,7 +323,8 @@ export default function PurchasesListAndForm({
       const branchQS = selectedBranch !== "all" ? `&branch=${selectedBranch}` : "";
       const fromQS = fromDate ? `&fromDate=${fromDate}` : "";
       const toQS = toDate ? `&toDate=${toDate}` : "";
-      const res = await fetch(`/api/purchases?page=${page}&limit=${limit}&search=${encodeURIComponent(searchQuery)}${typeQS}${statusQS}${branchQS}${fromQS}${toQS}`);
+      const sortQS = `&sort=${sortBy}`;
+      const res = await fetch(`/api/purchases?page=${page}&limit=${limit}&search=${encodeURIComponent(searchQuery)}${typeQS}${statusQS}${branchQS}${fromQS}${toQS}${sortQS}`);
       if (res.ok) {
         const result = await res.json();
         setPurchases(result.data || []);
@@ -424,7 +426,7 @@ export default function PurchasesListAndForm({
   };
   useEffect(() => {
     fetchPurchases();
-  }, [page, searchQuery, typeFilter, statusFilter, selectedBranch, fromDate, toDate]);
+  }, [page, searchQuery, typeFilter, statusFilter, selectedBranch, fromDate, toDate, sortBy]);
   const fetchNextPurchaseId = async () => {
     try {
       const res = await fetch("/api/purchases/nextId");
@@ -1530,6 +1532,23 @@ export default function PurchasesListAndForm({
             <RotateCcw size={13} />
             Reset
           </button>
+
+          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl ml-auto">
+            <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Sort:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value);
+                setPage(1);
+              }}
+              className="bg-transparent border-none outline-none text-xs font-bold text-slate-800 cursor-pointer"
+            >
+              <option value="purchase_asc">Purchase No (Roll Wise: Low → High)</option>
+              <option value="purchase_desc">Purchase No (High → Low)</option>
+              <option value="date_desc">Purchase Date (Newest First)</option>
+              <option value="date_asc">Purchase Date (Oldest First)</option>
+            </select>
+          </div>
         </div>
       </div>
 

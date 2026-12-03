@@ -1608,6 +1608,39 @@ app.get("/api/purchases", (req, res) => {
     const cleanB = branch.toLowerCase().replace(/branch/gi, "").trim();
     filtered = filtered.filter((p) => (p.branch || "").toLowerCase().includes(cleanB));
   }
+
+  // Sort purchases (default: roll-wise ascending by purchase_id so series like PUR001..PUR535 and PUR V1.. are ordered and never mixed)
+  const sortMode = typeof req.query.sort === "string" ? req.query.sort : "purchase_asc";
+  const parsePurchaseId = (val) => {
+    const raw = String(val || "").trim().toUpperCase();
+    const match = raw.match(/^(.*?)(\d+)\s*$/);
+    if (match) {
+      return {
+        prefix: match[1].replace(/\s+/g, " ").trim(),
+        num: parseInt(match[2], 10),
+        raw
+      };
+    }
+    return { prefix: raw, num: Number.MAX_SAFE_INTEGER, raw };
+  };
+  const comparePurchaseIds = (a, b) => {
+    const pa = parsePurchaseId(a.purchase_id || a.id);
+    const pb = parsePurchaseId(b.purchase_id || b.id);
+    const prefixCmp = pa.prefix.localeCompare(pb.prefix);
+    if (prefixCmp !== 0) return prefixCmp;
+    if (pa.num !== pb.num) return pa.num - pb.num;
+    return pa.raw.localeCompare(pb.raw);
+  };
+  if (sortMode === "purchase_desc") {
+    filtered.sort((a, b) => comparePurchaseIds(b, a));
+  } else if (sortMode === "date_desc") {
+    filtered.sort((a, b) => String(b.purchase_date || "").localeCompare(String(a.purchase_date || "")) || comparePurchaseIds(b, a));
+  } else if (sortMode === "date_asc") {
+    filtered.sort((a, b) => String(a.purchase_date || "").localeCompare(String(b.purchase_date || "")) || comparePurchaseIds(a, b));
+  } else {
+    filtered.sort(comparePurchaseIds);
+  }
+
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
   const startIndex = (page - 1) * limit;
