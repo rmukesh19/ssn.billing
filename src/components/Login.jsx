@@ -177,7 +177,7 @@ export default function Login({ onLogin, error, businessProfile }) {
   ];
 
   return (
-    <div className="min-h-screen w-full relative flex items-stretch justify-center overflow-hidden bg-[#02040a] text-slate-100 font-sans select-none">
+    <div className="min-h-screen lg:h-screen w-full relative flex items-stretch justify-center overflow-x-hidden lg:overflow-hidden bg-[#02040a] text-slate-100 font-sans select-none">
       
       {/* CSS Keyframes for High-End Glass & Shimmer Effects */}
       <style>{`
@@ -252,7 +252,7 @@ export default function Login({ onLogin, error, businessProfile }) {
       
       {/* 1. LEFT SIDE (60%): Showroom environment and feature grids */}
       <div 
-        className="hidden lg:flex lg:w-[58%] xl:w-[62%] relative flex-col justify-between p-12 overflow-hidden border-r border-white/5 bg-[#030712]"
+        className="hidden lg:flex lg:w-[58%] xl:w-[62%] relative flex-col justify-between p-6 xl:p-8 overflow-hidden border-r border-white/5 bg-[#030712]"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
@@ -308,17 +308,17 @@ export default function Login({ onLogin, error, businessProfile }) {
         </div>
 
         {/* CENTER CONTENT: Slogans, Features Grid & Showroom Deal Room */}
-        <div className="relative z-10 my-auto grid grid-cols-1 xl:grid-cols-12 gap-10 items-center max-w-6xl mx-auto w-full py-8">
+        <div className="relative z-10 my-auto grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8 items-center max-w-6xl mx-auto w-full py-2">
           
           {/* Text Slogan & Feature Cards Grid */}
-          <div className="xl:col-span-7 space-y-7">
+          <div className="xl:col-span-7 space-y-4">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-blue-500/12 to-cyan-500/12 border border-blue-500/25 rounded-full text-xs text-blue-300 font-extrabold tracking-wide uppercase"
+              className="inline-flex items-center gap-2 px-3.5 py-1 bg-gradient-to-r from-blue-500/12 to-cyan-500/12 border border-blue-500/25 rounded-full text-[11px] text-blue-300 font-extrabold tracking-wide uppercase"
             >
-              <Sparkles size={13} className="text-cyan-400 animate-pulse" />
+              <Sparkles size={12} className="text-cyan-400 animate-pulse" />
               <span>Commercial Grade Automotive Architecture</span>
             </motion.div>
 
@@ -326,38 +326,38 @@ export default function Login({ onLogin, error, businessProfile }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="space-y-4"
+              className="space-y-2.5"
             >
-              <h2 className="text-4xl xl:text-5xl font-black text-white tracking-tight leading-none">
+              <h2 className="text-3xl xl:text-4xl font-black text-white tracking-tight leading-none">
                 SNS <span className="text-blue-500">AUTO</span>
-                <span className="block text-2xl xl:text-3xl font-bold text-slate-200 tracking-normal mt-2">
+                <span className="block text-xl xl:text-2xl font-bold text-slate-200 tracking-normal mt-1">
                   Auto Consultancy ERP Software
                 </span>
               </h2>
-              <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+              <p className="text-xs xl:text-sm text-slate-400 leading-snug max-w-xl">
                 Manage your entire Auto Consultancy Business from one intelligent platform. Seamlessly connect your physical showroom flooring, buyer lead pipelines, supplier purchase records, double-entry ledgers, and live transaction analytics.
               </p>
             </motion.div>
 
             {/* Feature Cards Grid (8 sleek transparent glass boxes) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               {featureCards.map((feat, idx) => (
                 <motion.div
                   key={idx}
                   initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.5, delay: 0.15 + idx * 0.05 }}
-                  className="group flex gap-3.5 p-3.5 rounded-2xl glass-panel hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer"
+                  className="group flex gap-2.5 p-2.5 rounded-xl glass-panel hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer"
                 >
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${feat.color} bg-opacity-10 flex items-center justify-center shrink-0 border border-white/5 group-hover:scale-110 transition-transform`}>
-                    <feat.icon className="text-white" size={18} />
+                  <div className={`w-8 h-8 rounded-lg bg-gradient-to-tr ${feat.color} bg-opacity-10 flex items-center justify-center shrink-0 border border-white/5 group-hover:scale-110 transition-transform`}>
+                    <feat.icon className="text-white" size={16} />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-black text-slate-100 flex items-center gap-1.5 group-hover:text-blue-400 transition-colors">
-                      <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
-                      {feat.name}
+                  <div className="min-w-0">
+                    <h4 className="text-[11px] font-black text-slate-100 flex items-center gap-1.5 group-hover:text-blue-400 transition-colors">
+                      <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
+                      <span className="truncate">{feat.name}</span>
                     </h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5 group-hover:text-slate-300 transition-colors leading-normal">{feat.desc}</p>
+                    <p className="text-[10px] text-slate-400 mt-0.5 group-hover:text-slate-300 transition-colors leading-tight truncate">{feat.desc}</p>
                   </div>
                 </motion.div>
               ))}
@@ -375,26 +375,26 @@ export default function Login({ onLogin, error, businessProfile }) {
               initial={{ opacity: 0, scale: 0.94, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
-              className="w-full max-w-sm glass-panel-heavy rounded-[32px] p-6 shadow-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all border border-white/10"
+              className="w-full max-w-sm glass-panel-heavy rounded-[24px] p-4 shadow-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all border border-white/10"
             >
               {/* Gloss Reflection Sweep across the glass card */}
               <div className="absolute inset-y-0 -left-full w-2/3 bg-gradient-to-r from-transparent via-white/5 to-transparent skew-x-12 animate-sweep pointer-events-none" />
 
-              <div className="flex items-center justify-between border-b border-white/5 pb-3.5 mb-4">
+              <div className="flex items-center justify-between border-b border-white/5 pb-2.5 mb-3">
                 <span className="text-[10px] font-mono tracking-wider text-slate-400 uppercase flex items-center gap-1.5">
                   <Clock size={12} className="text-blue-400" />
                   Premium Showroom Live Desk
                 </span>
-                <span className="px-2.5 py-0.5 bg-blue-500/12 text-blue-400 text-[9px] font-black uppercase rounded-full border border-blue-500/20">
+                <span className="px-2 py-0.5 bg-blue-500/12 text-blue-400 text-[9px] font-black uppercase rounded-full border border-blue-500/20">
                   Negotiation Stage
                 </span>
               </div>
 
               {/* Showroom visual context with 1 consultant, 1 customer smiling and finalizing deal */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 
                 {/* Visual Representation Cover */}
-                <div className="relative rounded-2xl overflow-hidden aspect-[16/10] border border-white/5 bg-[#010204]">
+                <div className="relative rounded-xl overflow-hidden h-32 xl:h-36 border border-white/5 bg-[#010204]">
                   <img
                     src="https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=1200&auto=format&fit=crop"
                     alt="Professionals Negotiating Auto Deal"
@@ -420,10 +420,10 @@ export default function Login({ onLogin, error, businessProfile }) {
                 </div>
 
                 {/* Consultant & Customer Dialogue Block */}
-                <div className="bg-slate-950/60 rounded-2xl p-3.5 border border-white/5 space-y-3">
+                <div className="bg-slate-950/60 rounded-xl p-2.5 border border-white/5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center font-black text-xs text-white">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center font-black text-[11px] text-white">
                         RK
                       </div>
                       <div>
@@ -431,12 +431,12 @@ export default function Login({ onLogin, error, businessProfile }) {
                         <p className="text-xs font-black text-slate-100 mt-0.5">Rajesh K. (Senior)</p>
                       </div>
                     </div>
-                    <span className="text-emerald-400 text-xs font-bold bg-emerald-500/10 px-2 py-0.5 rounded">Smiling</span>
+                    <span className="text-emerald-400 text-[11px] font-bold bg-emerald-500/10 px-2 py-0.5 rounded">Smiling</span>
                   </div>
 
-                  <div className="border-t border-white/5 pt-2.5 flex items-center justify-between text-xs">
+                  <div className="border-t border-white/5 pt-2 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-orange-600 flex items-center justify-center font-black text-xs text-white">
+                      <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-orange-600 flex items-center justify-center font-black text-[11px] text-white">
                         AV
                       </div>
                       <div>
@@ -450,11 +450,11 @@ export default function Login({ onLogin, error, businessProfile }) {
 
                 {/* Bottom Stats Grid */}
                 <div className="grid grid-cols-2 gap-2 text-center text-xs">
-                  <div className="bg-[#030611] rounded-xl p-2.5 border border-white/5">
+                  <div className="bg-[#030611] rounded-xl p-2 border border-white/5">
                     <p className="text-[9px] text-slate-400 uppercase tracking-wider font-bold">Offer Accepted</p>
                     <p className="font-black text-slate-200 mt-0.5">₹2,42,00,000</p>
                   </div>
-                  <div className="bg-[#030611] rounded-xl p-2.5 border border-white/5">
+                  <div className="bg-[#030611] rounded-xl p-2 border border-white/5">
                     <p className="text-[9px] text-slate-400 uppercase tracking-wider font-bold">Token Received</p>
                     <p className="font-black text-emerald-400 mt-0.5">₹5,00,000</p>
                   </div>
@@ -466,7 +466,7 @@ export default function Login({ onLogin, error, businessProfile }) {
         </div>
 
         {/* LEFT SIDE FOOTER */}
-        <div className="relative z-10 flex items-center justify-between text-[11px] text-slate-500 border-t border-white/5 pt-4">
+        <div className="relative z-10 flex items-center justify-between text-[11px] text-slate-500 border-t border-white/5 pt-2.5">
           <p>Powered by Harix Tech Solutions • Multi-Branch Ledger Control Enabled</p>
           <div className="flex gap-4">
             <span>ISO 27001 Certified</span>
@@ -476,7 +476,7 @@ export default function Login({ onLogin, error, businessProfile }) {
       </div>
 
       {/* 2. RIGHT SIDE (40%): Elegant Glassmorphism Floating Login Card */}
-      <div className="w-full lg:w-[42%] xl:w-[38%] flex flex-col justify-between p-6 sm:p-10 md:p-12 relative bg-gradient-to-br from-[#020409] via-[#050b1d] to-[#010204]">
+      <div className="w-full lg:w-[42%] xl:w-[38%] flex flex-col justify-between p-5 sm:p-6 lg:p-8 relative bg-gradient-to-br from-[#020409] via-[#050b1d] to-[#010204]">
         
         {/* Dynamic Background Glowing Atmosphere (Orange, Cyan, Indigo) */}
         <div className="absolute top-1/4 right-1/4 w-[350px] h-[350px] bg-blue-600/12 rounded-full blur-[110px] pointer-events-none z-0" />
@@ -518,13 +518,13 @@ export default function Login({ onLogin, error, businessProfile }) {
             initial={{ opacity: 0, y: 50, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, ease: "easeOut" }}
-            className="glass-panel-heavy rounded-[32px] p-6 sm:p-8 md:p-10 shadow-2xl shadow-black/80 overflow-hidden relative border border-white/10"
+            className="glass-panel-heavy rounded-[28px] p-6 sm:p-7 shadow-2xl shadow-black/80 overflow-hidden relative border border-white/10"
           >
             {/* Gloss Header highlight strip */}
             <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
 
             {/* Logo / Greeting Block */}
-            <div className="text-center mb-8">
+            <div className="text-center mb-5">
               {businessProfile?.companyLogo ? (
                 <div className="w-16 h-16 mx-auto bg-white border border-white/10 rounded-2xl flex items-center justify-center shadow-xl mb-4 overflow-hidden p-1">
                   <img
